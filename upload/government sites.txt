@@ -1,0 +1,458 @@
+Here is the cleaned data extracted from your HTML file, organized categorically with titles and links so you can copy it directly.
+
+---
+
+## Aadhaar Services
+
+* **UIDAI**
+* Link: [https://uidai.gov.in/](https://uidai.gov.in/)
+
+
+* **My Aadhaar**
+* Link: [https://myaadhaar.uidai.gov.in/](https://myaadhaar.uidai.gov.in/)
+
+
+* **Aadhaar Update**
+* Link: [https://myaadhaar.uidai.gov.in/](https://myaadhaar.uidai.gov.in/)
+
+
+* **Download Aadhaar**
+* Link: [https://myaadhaar.uidai.gov.in/genricDownloadAadhaar/en/](https://myaadhaar.uidai.gov.in/genricDownloadAadhaar/en/)
+
+
+* **Order PVC Aadhaar**
+* Link: [https://myaadhaar.uidai.gov.in/](https://myaadhaar.uidai.gov.in/)
+
+
+* **Check PVC Aadhaar status using SRN**
+* Link: [https://myaadhaar.uidai.gov.in/checkStatus/en](https://myaadhaar.uidai.gov.in/checkStatus/en)
+
+
+* **Check Aadhaar Status**
+* Link: [https://myaadhaar.uidai.gov.in/CheckAadhaarStatus/en](https://myaadhaar.uidai.gov.in/CheckAadhaarStatus/en)
+
+
+* **Aadhaar Validity**
+* Link: [https://myaadhaar.uidai.gov.in/](https://myaadhaar.uidai.gov.in/)
+
+
+* **Report Death of Family**
+* Link: [https://tathya.uidai.gov.in/access/login?role=resident](https://tathya.uidai.gov.in/access/login?role=resident)
+
+
+* **Lock and Unlock adhaar**
+* Link: [https://myaadhaar.uidai.gov.in/lock-unlock-aadhaar/en](https://myaadhaar.uidai.gov.in/lock-unlock-aadhaar/en)
+
+
+* **Enrolement forms**
+* Link: [https://uidai.gov.in/en/my-aadhaar/downloads/enrolment-and-update-forms.html](https://uidai.gov.in/en/my-aadhaar/downloads/enrolment-and-update-forms.html)
+
+
+* **Download List of Supporting Documents**
+* Link: [https://uidai.gov.in/images/commdoc/List_of_Supporting_Document_for_Aadhaar_Enrolment_and_Update.pdf](https://uidai.gov.in/images/commdoc/List_of_Supporting_Document_for_Aadhaar_Enrolment_and_Update.pdf)
+
+
+
+---
+
+## PAN Services
+
+* **PAN Apply**
+* Link: [https://tinpan.proteantech.in/](https://tinpan.proteantech.in/)
+
+
+* **PAN Apply (Alternative)**
+* Link: [https://onlineservices.proteantech.in/paam/endUserRegisterContact.html](https://onlineservices.proteantech.in/paam/endUserRegisterContact.html)
+
+
+* **Download e-PAN**
+* Link: [https://onlineservices.proteantech.in/paam/requestAndDownloadEPAN.html](https://onlineservices.proteantech.in/paam/requestAndDownloadEPAN.html)
+
+
+* **Reprint PAN Card**
+* Link: [https://onlineservices.proteantech.in/paam/ReprintEPan.html](https://onlineservices.proteantech.in/paam/ReprintEPan.html)
+
+
+* **PAN Status**
+* Link: [https://tin.tin.proteantech.in/pantan/StatusTrack.html](https://tin.tin.proteantech.in/pantan/StatusTrack.html)
+
+
+
+---
+
+## Passport Services
+
+* **Passport Seva**
+* Link: [https://www.passportindia.gov.in/](https://www.passportindia.gov.in/)
+
+
+* **Passport Application**
+* Link: [https://services1.passportindia.gov.in/forms/registration?_gl=1%2A1nm33d9%2A_ga%2ANTczNzc5ODg4LjE3ODA0MjIwMTA.%2A_ga_B4255W3J9F%2AczE3ODE4OTM0NzQkbzUkZzEkdDE3ODE4OTM1MDAkajM0JGwwJGgw%2A_ga_JTJJBP5DNH%2AczE3ODE4OTM0NzQkbzUkZzEkdDE3ODE4OTM1MDAkajM0JGwwJGgw](https://services1.passportindia.gov.in/forms/registration?_gl=1%2A1nm33d9%2A_ga%2ANTczNzc5ODg4LjE3ODA0MjIwMTA.%2A_ga_B4255W3J9F%2AczE3ODE4OTM0NzQkbzUkZzEkdDE3ODE4OTM1MDAkajM0JGwwJGgw%2A_ga_JTJJBP5DNH%2AczE3ODE4OTM0NzQkbzUkZzEkdDE3ODE4OTM1MDAkajM0JGwwJGgw)
+
+
+* **Passport Application (Alternative)**
+* Link: [https://www.passportindia.gov.in/psp/Apply](https://www.passportindia.gov.in/psp/Apply)
+
+
+* **Tatkaal Passport**
+* Link: [https://www.passportindia.gov.in/psp/TatkaalPassports](https://www.passportindia.gov.in/psp/TatkaalPassports)
+
+
+* **Police Clearance Certificate**
+* Link: [https://www.passportindia.gov.in/psp/ApplyPCC](https://www.passportindia.gov.in/psp/ApplyPCC)
+
+
+* **Identity Certificate**
+* Link: [https://www.passportindia.gov.in/psp/TatkaalPassports](https://www.passportindia.gov.in/psp/TatkaalPassports)
+
+
+* **Track Application**
+* Link: [https://www.passportindia.gov.in/psp/trackApplicationService](https://www.passportindia.gov.in/psp/trackApplicationService)
+
+
+* **Book Appointment**
+* Link: [https://www.passportindia.gov.in/psp/checkAppointmentAvailibility](https://www.passportindia.gov.in/psp/checkAppointmentAvailibility)
+
+
+
+---
+
+## Food & Civil Supplies
+
+* **Ration Card Download**
+* Link: [https://epds.telangana.gov.in/FoodSecurityAct/?wicket:bookmarkablePage=:nic.fsc.foodsecurity.FscSearch](https://epds.telangana.gov.in/FoodSecurityAct/?wicket:bookmarkablePage=:nic.fsc.foodsecurity.FscSearch)
+
+
+* **Food Security Card Search**
+* Link: [https://epds.telangana.gov.in/FoodSecurityAct/?x=CR*S4Ms0Ie6Lt*E6S1EfR2zLOPMlsM2SNs45Y4zaxwbaG86NiqwjlA](https://epds.telangana.gov.in/FoodSecurityAct/?x=CR*S4Ms0Ie6Lt*E6S1EfR2zLOPMlsM2SNs45Y4zaxwbaG86NiqwjlA)
+
+
+* **Deepam Card Search**
+* Link: [https://epds.telangana.gov.in/FoodSecurityAct/?x=CR*S4Ms0Ie71bs6hfsReqZiZPNXBrNKyAJuuT-zawP9eoWGFjllW*vlxwCU27r*P](https://epds.telangana.gov.in/FoodSecurityAct/?x=CR*S4Ms0Ie71bs6hfsReqZiZPNXBrNKyAJuuT-zawP9eoWGFjllW*vlxwCU27r*P)
+
+
+* **National Food Security Portal**
+* Link: [https://nfsa.gov.in/portal/State_Food_Portals](https://nfsa.gov.in/portal/State_Food_Portals)
+
+
+* **Ration Cards list**
+* Link: [https://epds.telangana.gov.in/FoodSecurityAct/reports/](https://epds.telangana.gov.in/FoodSecurityAct/reports/)
+
+
+* **Monthly sales report of Rationshop**
+* Link: [https://epos.telangana.gov.in/ePoS/FpsIssues_Report2.html](https://epos.telangana.gov.in/ePoS/FpsIssues_Report2.html)
+
+
+* **Mera ration Download app**
+* Summary: One Nation One Ration Card. View ration card details, check monthly food grain entitlements, transaction history, and locate nearest Fair Price Shops (FPS).
+* Link: [https://play.google.com/store/apps/details?id=com.nic.onenationonecard](https://play.google.com/store/apps/details?id=com.nic.onenationonecard)
+
+
+* **New Ration Card Apply**
+* Summary: Visit and apply through the MeeSeva Portal or by visiting your nearest MeeSeva or Praja Palana centre.
+* Link: #
+
+
+* **Card Corrections**
+* Summary: Visit MeeSeva center or by visiting your nearest MeeSeva or Praja Palana centre.
+* Link: #
+
+
+* **Download FSC Card**
+* Link: [https://epds.telangana.gov.in/FoodSecurityAct/?wicket:bookmarkablePage=:nic.fsc.foodsecurity.FscSearch](https://epds.telangana.gov.in/FoodSecurityAct/?wicket:bookmarkablePage=:nic.fsc.foodsecurity.FscSearch)
+
+
+* **FSC Application Search**
+* Link: [https://epds.telangana.gov.in/FoodSecurityAct/?wicket:bookmarkablePage=:nic.fsc.foodsecurity.FscApplicationSearch](https://epds.telangana.gov.in/FoodSecurityAct/?wicket:bookmarkablePage=:nic.fsc.foodsecurity.FscApplicationSearch)
+
+
+* **Supply Chain Management System**
+* Link: [https://scm.telangana.gov.in/SCM/checkLogin.html](https://scm.telangana.gov.in/SCM/checkLogin.html)
+
+
+
+---
+
+## Telangana Transport Services
+
+* **Driving Licence**
+* Link: [https://tgtransport.net/TGCFSTONLINE/Reports/OnlineLicenceSearch.aspx](https://tgtransport.net/TGCFSTONLINE/Reports/OnlineLicenceSearch.aspx)
+
+
+* **Reservation numbers**
+* Link: [https://transport.telangana.gov.in/html/reservationnumber.php](https://transport.telangana.gov.in/html/reservationnumber.php)
+
+
+* **Documents Delivery Status**
+* Link: [https://tgtransport.net/TGCFSTONLINE/reports/applicationstatussearch.aspx](https://tgtransport.net/TGCFSTONLINE/reports/applicationstatussearch.aspx)
+
+
+* **Learner Licence slot booking**
+* Link: [https://tgtransport.net/TGCFSTONLINE/LL/TestCenter.aspx](https://tgtransport.net/TGCFSTONLINE/LL/TestCenter.aspx)
+
+
+* **Check Licence Slot Availability**
+* Link: [https://tgtransport.net/TGCFSTONLINE/DL/OnilneDLAvailability.aspx](https://tgtransport.net/TGCFSTONLINE/DL/OnilneDLAvailability.aspx)
+
+
+* **Learner Licence print receipts**
+* Link: *(Empty in file)*
+
+
+* **Learner Licence Receipt Reprint**
+* Link: [https://tgtransport.net/TGCFSTONLINE/OnlineTransactions/OnlineRecieptReprintLL.aspx](https://tgtransport.net/TGCFSTONLINE/OnlineTransactions/OnlineRecieptReprintLL.aspx)
+
+
+* **DL Slot Booking**
+* Link: [https://tgtransport.net/TGCFSTONLINE/DL/OnlineDL.aspx](https://tgtransport.net/TGCFSTONLINE/DL/OnlineDL.aspx)
+
+
+* **Application Status**
+* Link: [https://tgtransport.net/TGCFSTONLINE/OnlineTransactions/OnlineApplicationStatus.aspx](https://tgtransport.net/TGCFSTONLINE/OnlineTransactions/OnlineApplicationStatus.aspx)
+
+
+* **NOC Details**
+* Link: [https://tgtransport.net/tgcfstonline/Registration/RegistrationOnline.aspx?Trans=NOC](https://tgtransport.net/tgcfstonline/Registration/RegistrationOnline.aspx?Trans=NOC)
+
+
+* **Update Mobile Number**
+* Link: [https://tgtransport.net/TGCFSTONLINE/Reports/OnlineLicenceSearch.aspx](https://tgtransport.net/TGCFSTONLINE/Reports/OnlineLicenceSearch.aspx)
+
+
+* **PUCC Certificate**
+* Link: [https://puc.parivahan.gov.in/puc/views/PucCertificate.xhtml](https://puc.parivahan.gov.in/puc/views/PucCertificate.xhtml)
+
+
+* **Vehicle Search**
+* Link: [https://tgtransport.net/TGCFSTONLINE/Reports/VehicleRegistrationSearch.aspx](https://tgtransport.net/TGCFSTONLINE/Reports/VehicleRegistrationSearch.aspx)
+
+
+* **Vehicle Registration**
+* Link: [https://tgtransport.net/TGCFSTONLINE/OnlineTransactions/RegSlot.aspx](https://tgtransport.net/TGCFSTONLINE/OnlineTransactions/RegSlot.aspx)
+
+
+* **Registration Receipt**
+* Link: [https://tgtransport.net/TGCFSTONLINE/OnlineTransactions/OnlineFRRegRecieptReprint.aspx](https://tgtransport.net/TGCFSTONLINE/OnlineTransactions/OnlineFRRegRecieptReprint.aspx)
+
+
+* **Registratration forms Reprint**
+* Link: [https://tgtransport.net/TGCFSTONLINE/OnlineTransactions/OnlineReceiptReprint.aspx](https://tgtransport.net/TGCFSTONLINE/OnlineTransactions/OnlineReceiptReprint.aspx)
+
+
+* **RC Download**
+* Link: [https://vahan.parivahan.gov.in/vahanservice/vahan/ui/onlineservice/form_print_Rc.xhtml](https://vahan.parivahan.gov.in/vahanservice/vahan/ui/onlineservice/form_print_Rc.xhtml)
+
+
+* **Challan Payment**
+* Link: [https://echallan.tspolice.gov.in/publicview/](https://echallan.tspolice.gov.in/publicview/)
+
+
+* **Permit Services**
+* Link: [https://tgtransport.net/TGCFSTONLINE/OnlineTransactions/PermitOnline.aspx](https://tgtransport.net/TGCFSTONLINE/OnlineTransactions/PermitOnline.aspx)
+
+
+* **Fitness Certificate Transaction**
+* Link: [https://tgtransport.net/TGCFSTONLINE/OnlineTransactions/OnlineFC.aspx](https://tgtransport.net/TGCFSTONLINE/OnlineTransactions/OnlineFC.aspx)
+
+
+* **Fitness Certificate forms Reprint**
+* Link: [https://tgtransport.net/TGCFSTONLINE/OnlineTransactions/FCOnlineReceiptReprint.aspx](https://tgtransport.net/TGCFSTONLINE/OnlineTransactions/FCOnlineReceiptReprint.aspx)
+
+
+* **Fitness Certificate Application Status**
+* Link: [https://tgtransport.net/TGCFSTONLINE/OnlineTransactions/OnlineApplicationStatus.aspx](https://tgtransport.net/TGCFSTONLINE/OnlineTransactions/OnlineApplicationStatus.aspx)
+
+
+* **VEHICLE TRANSFER**
+* Link: [https://tgtransport.net/TGCFSTONLINE/Reports/VehicleTransferIntimation.aspx](https://tgtransport.net/TGCFSTONLINE/Reports/VehicleTransferIntimation.aspx)
+
+
+
+---
+
+## Health Services
+
+* **Rajiv Aarogyasri**
+* Link: [https://aarogyasri.telangana.gov.in/](https://aarogyasri.telangana.gov.in/)
+
+
+* **Ayushman Bharat**
+* Link: [https://beneficiary.nha.gov.in/](https://beneficiary.nha.gov.in/)
+
+
+* **Create ABHA Card**
+* Link: [https://abdm.gov.in/](https://abdm.gov.in/)
+
+
+* **Register ABHA**
+* Link: [https://abha.abdm.gov.in/](https://abha.abdm.gov.in/)
+
+
+* **Vaccination Certificate**
+* Link: [https://www.cowin.gov.in/](https://www.cowin.gov.in/)
+
+
+* **Download Certificate**
+* Link: [https://www.cowin.gov.in/](https://www.cowin.gov.in/)
+
+
+* **Verify Certificate**
+* Link: [https://verify.cowin.gov.in/](https://verify.cowin.gov.in/)
+
+
+* **Blood Bank Search**
+* Link: [https://eraktkosh.in/](https://eraktkosh.in/)
+
+
+* **Hospital Search**
+* Link: [https://hospitals.pmjay.gov.in/](https://hospitals.pmjay.gov.in/)
+
+
+* **Cheyutha Pension Search**
+* Link: [https://www.cheyutha.telangana.gov.in/SSPTG/UserInterface/Portal/GeneralSearch.aspx](https://www.cheyutha.telangana.gov.in/SSPTG/UserInterface/Portal/GeneralSearch.aspx)
+
+
+
+---
+
+## Agriculture & Land Services
+
+* **PM Kisan**
+* Link: [https://pmkisan.gov.in/](https://pmkisan.gov.in/)
+
+
+* **Rythu Bharosa**
+* Link: [https://rythubharosa.telangana.gov.in/](https://rythubharosa.telangana.gov.in/)
+
+
+* **Bhubharati**
+* Link: [https://bhubharati.telangana.gov.in/homePage?lang=en](https://bhubharati.telangana.gov.in/homePage?lang=en)
+
+
+* **Know Land Status**
+* Link: [https://bhubharati.telangana.gov.in/knowLandStatus](https://bhubharati.telangana.gov.in/knowLandStatus)
+
+
+* **Application Status**
+* Link: [https://bhubharati.telangana.gov.in/ApplicationStatus](https://bhubharati.telangana.gov.in/ApplicationStatus)
+
+
+* **GIS Maps**
+* Link: [https://bhubharati.telangana.gov.in/gis/](https://bhubharati.telangana.gov.in/gis/)
+
+
+
+---
+
+## Utility Services
+
+* **Electricity Bill Payment**
+* Summary: Pay electricity bills online.
+* Link: [https://tgnpdcl.com/Menu/OnlinePayBIll](https://tgnpdcl.com/Menu/OnlinePayBIll)
+
+
+* **Electricity Bill Enquiry**
+* Summary: Check bill details.
+* Link: [https://tgnpdcl.com/Menu/KnowYourBillLT](https://tgnpdcl.com/Menu/KnowYourBillLT)
+
+
+* **New Service Registration**
+* Summary: Apply for new connection. Approach the MEESEVA Center / TGNPDCL Portal for applying the new connection service of category I, II, III, IV, V, VI, VII, VIII and IX.
+* Link: [https://tgnpdcl.com/Menu/ServiceRequest](https://tgnpdcl.com/Menu/ServiceRequest)
+
+
+* **Service Connection Status**
+* Summary: Track application status.
+* Link: [https://www.tgpsc.gov.in/](https://www.tgpsc.gov.in/)
+
+
+* **Property Tax**
+* Summary: Pay property tax online.
+* Link: [https://cdma.cgg.gov.in/cdma_arbs/CDMA_PG/PTMenu](https://cdma.cgg.gov.in/cdma_arbs/CDMA_PG/PTMenu)
+
+
+* **Water Bill Payment**
+* Summary: Municipal water services.
+* Link: [https://cdma.cgg.gov.in/cdma_arbs/CDMA_PG/WTMenu](https://cdma.cgg.gov.in/cdma_arbs/CDMA_PG/WTMenu)
+
+
+* **CDMA Portal**
+* Summary: Municipal services portal.
+* Link: [https://emunicipal.telangana.gov.in/](https://emunicipal.telangana.gov.in/)
+
+
+
+---
+
+## Gas Booking Services
+
+* **Bharat Gas Booking**
+* Link: [https://my.ebharatgas.com/](https://my.ebharatgas.com/)
+
+
+* **HP Gas Booking**
+* Link: [https://myhpgas.in/](https://myhpgas.in/)
+
+
+* **Indane Gas Booking**
+* Link: [https://cx.indianoil.in/](https://cx.indianoil.in/)
+
+
+
+---
+
+## Emergency Services
+
+* **Police**
+* Summary: Helpline Number: 100
+* Link: tel:100
+
+
+* **Fire**
+* Summary: Helpline Number: 101
+* Link: tel:101
+
+
+* **Ambulance**
+* Summary: Helpline Number: 102
+* Link: tel:102
+
+
+* **Emergency**
+* Summary: Helpline Number: 108
+* Link: tel:108
+
+
+* **Child Help**
+* Summary: Helpline Number: 1098
+* Link: tel:1098
+
+
+* **Cyber Crime**
+* Summary: Helpline Number: 1930
+* Link: tel:1930
+
+
+
+---
+
+## Quick Government Portals
+
+* **MeeSeva**
+* Link: [https://tg.meeseva.telangana.gov.in/](https://tg.meeseva.telangana.gov.in/)
+
+
+* **Bhubharati**
+* Link: [https://bhubharati.telangana.gov.in/](https://bhubharati.telangana.gov.in/)
+
+
+* **TGPSC**
+* Link: [https://www.tgpsc.gov.in/](https://www.tgpsc.gov.in/)
+
+
+* **TG Transport**
+* Link: [https://tgtransport.net/](https://tgtransport.net/)
+
+
+* **TG Police**
+* Link: [https://www.tspolice.gov.in/](https://www.tspolice.gov.in/)
