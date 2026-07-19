@@ -845,4 +845,15 @@ input, select, textarea { font-family: inherit; }
 .inpage-search .ips-count.show { display: block; }
 .inpage-no-results { text-align: center; padding: 40px 20px; color: var(--fg-soft); font-size: 14px; }
 
+/* Latest Updates cards */
+.latest-updates-section { margin-bottom: 8px; }
+.update-card { display: flex; align-items: flex-start; gap: 12px; padding: 14px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-elev); transition: all 0.18s; text-decoration: none; color: inherit; }
+.update-card:hover { border-color: color-mix(in srgb, var(--accent) 50%, var(--border)); box-shadow: var(--shadow-md); transform: translateY(-2px); }
+.update-card-icon { width: 40px; height: 40px; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+.update-card-body { min-width: 0; flex: 1; }
+.update-card-body h4 { margin: 0; font-size: 14px; font-weight: 700; line-height: 1.25; color: var(--fg); }
+.update-card-body p { margin: 4px 0 0; font-size: 12px; color: var(--fg-soft); line-height: 1.35; }
+.update-badge { display: inline-block; padding: 2px 8px; border-radius: 5px; font-size: 10px; font-weight: 800; margin-bottom: 6px; }
+.update-btn { display: inline-block; margin-top: 8px; font-size: 12px; font-weight: 700; color: var(--accent); }
+
 `;

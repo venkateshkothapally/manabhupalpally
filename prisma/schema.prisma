@@ -111,6 +111,25 @@ model Article {
   @@index([status])
 }
 
+// ---------- Latest Updates (cards shown at top of Jobs/Education/Govt pages) ----------
+model LatestUpdate {
+  id          String   @id @default(cuid())
+  pageSlug    String   @default("jobs")
+  title       String
+  description String?
+  link        String   @default("#")
+  icon        String   @default("📢")
+  badge       String?
+  buttonText  String?
+  priority    Int      @default(0)
+  visible     Boolean  @default(true)
+  published   Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([pageSlug])
+}
+
 // ---------- Social Media Links ----------
 model SocialLink {
   id        String   @id @default(cuid())

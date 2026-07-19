@@ -1,6 +1,6 @@
 // Vanilla JS HTML builders — generate the portal DOM from dynamic content.
 // Pure string templates, no framework. Content comes from /api/content.
-import type { ContentData, PageData, CategoryData, CardData } from "@/lib/content";
+import type { ContentData, PageData, CategoryData, CardData, LatestUpdateData } from "@/lib/content";
 import { ICON } from "@/lib/portal-icons";
 
 const ESC: Record<string, string> = {
@@ -312,6 +312,33 @@ export function buildHome(content: ContentData): string {
   </div>`;
 }
 
+// ---------- Latest Updates section (shown at top of Jobs/Education/Govt pages) ----------
+export function buildLatestUpdates(updates: LatestUpdateData[], pageSlug: string): string {
+  const pageUpdates = updates.filter((u) => u.pageSlug === pageSlug);
+  if (pageUpdates.length === 0) return "";
+  return `<section class="latest-updates-section">
+    <div class="sec-head"><div class="sec-head-left"><div class="sec-head-icon acc-rose">🔔</div><div><h2>Latest Updates</h2><p>Important announcements & latest links — manage from Admin Panel</p></div></div></div>
+    <div class="grid-cards grid-3" id="latest-updates-grid">
+      ${pageUpdates.map((u) => {
+        const external = u.link !== "#" && u.link.startsWith("http");
+        const isBtn = u.link === "#";
+        const badgeColor = u.badge === "NEW" ? "var(--success-soft);color:var(--success)" : u.badge === "RESULT" ? "var(--primary-soft);color:var(--primary)" : u.badge === "ALERT" ? "var(--danger-soft);color:var(--danger)" : "var(--accent-soft);color:var(--accent)";
+        const cardInner = `<div class="update-card-icon acc-rose">${esc(u.icon)}</div>
+          <div class="update-card-body">
+            ${u.badge ? `<span class="update-badge" style="background:${badgeColor}">${esc(u.badge)}</span>` : ""}
+            <h4>${esc(u.title)}</h4>
+            ${u.description ? `<p>${esc(u.description)}</p>` : ""}
+            ${u.buttonText ? `<span class="update-btn">${esc(u.buttonText)} →</span>` : ""}
+          </div>`;
+        if (isBtn) {
+          return `<div class="update-card">${cardInner}</div>`;
+        }
+        return `<a class="update-card" href="${esc(u.link)}"${external ? ' target="_blank" rel="noopener noreferrer"' : ""}>${cardInner}</a>`;
+      }).join("")}
+    </div>
+  </section>`;
+}
+
 // ---------- Page hero (shared) ----------
 function pageHero(page: PageData): string {
   return `<div class="page-hero">
@@ -337,10 +364,10 @@ function inPageSearchBar(pageSlug: string): string {
 }
 
 // ---------- Generic page view — dispatches to page-specific builders ----------
-export function buildPageView(page: PageData): string {
-  if (page.slug === "jobs") return buildJobsPage(page);
-  if (page.slug === "education") return buildSidebarPage(page, "Categories", "edu");
-  if (page.slug === "govt-services") return buildSidebarPage(page, "Services", "govt");
+export function buildPageView(page: PageData, updates?: LatestUpdateData[]): string {
+  if (page.slug === "jobs") return buildJobsPage(page, updates || []);
+  if (page.slug === "education") return buildSidebarPage(page, "Categories", "edu", updates || []);
+  if (page.slug === "govt-services") return buildSidebarPage(page, "Services", "govt", updates || []);
   if (page.slug === "news") return buildSimplePage(page, "news");
   if (page.slug === "tools") return buildSimplePage(page, "tools");
   if (page.slug === "ai-tools") return buildSimplePage(page, "ai-tools");
@@ -349,7 +376,7 @@ export function buildPageView(page: PageData): string {
 }
 
 // ---------- JOBS page: tabs + latest notifications + results ----------
-function buildJobsPage(page: PageData): string {
+function buildJobsPage(page: PageData, updates: LatestUpdateData[]): string {
   const notifCat = page.categories.find((c) => c.slug === "latest-notifications");
   const resultsCat = page.categories.find((c) => c.slug === "results-downloads");
   const jobCats = page.categories.filter((c) => c.slug !== "latest-notifications" && c.slug !== "results-downloads");
@@ -358,6 +385,7 @@ function buildJobsPage(page: PageData): string {
   return `<div class="section-spacing">
     ${pageHero(page)}
     ${inPageSearchBar(page.slug)}
+    ${buildLatestUpdates(updates, page.slug)}
 
     ${notifCat ? `<section>
       <h3 style="margin:0 0 12px;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--fg)"><span style="width:8px;height:8px;border-radius:999px;background:var(--accent);animation:pulse 1.5s ease infinite"></span>Latest Notifications</h3>
@@ -382,7 +410,7 @@ function buildJobsPage(page: PageData): string {
 }
 
 // ---------- SIDEBAR page (education, govt-services) ----------
-function buildSidebarPage(page: PageData, sidebarLabel: string, prefix: string): string {
+function buildSidebarPage(page: PageData, sidebarLabel: string, prefix: string, updates: LatestUpdateData[]): string {
   const emergencyCat = page.categories.find((c) => c.slug === "emergency");
   const normalCats = page.categories.filter((c) => c.slug !== "emergency");
   const firstCat = normalCats[0];
@@ -391,6 +419,7 @@ function buildSidebarPage(page: PageData, sidebarLabel: string, prefix: string):
   return `<div class="section-spacing">
     ${pageHero(page)}
     ${inPageSearchBar(page.slug)}
+    ${buildLatestUpdates(updates, page.slug)}
 
     <section class="sidebar-layout">
       <div class="sidebar">

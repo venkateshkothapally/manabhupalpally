@@ -135,6 +135,22 @@ export interface LegalPageData {
   order: number;
 }
 
+export interface LatestUpdateData {
+  id: string;
+  pageSlug: string;
+  title: string;
+  description: string | null;
+  link: string;
+  icon: string;
+  badge: string | null;
+  buttonText: string | null;
+  priority: number;
+  visible: boolean;
+  published: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface ContentData {
   settings: Record<string, string>;
   pages: PageData[];
@@ -142,6 +158,7 @@ export interface ContentData {
   socialLinks: SocialLinkData[];
   newspapers: NewspaperData[];
   legalPages: LegalPageData[];
+  latestUpdates: LatestUpdateData[];
 }
 
 // ---------- Default settings ----------
@@ -536,6 +553,22 @@ export async function seedIfEmpty(): Promise<void> {
   for (let i = 0; i < legalSeeds.length; i++) {
     await db.legalPage.create({ data: { ...legalSeeds[i], order: i, visible: true } });
   }
+
+  // ---- Latest Updates (cards at top of Jobs/Education/Govt pages) ----
+  const updateSeeds = [
+    { pageSlug: "jobs", title: "TSPSC Group 1 Notification 2025", description: "Applications open — last date 10 Feb 2025", link: "#", icon: "📢", badge: "NEW", buttonText: "Apply Now" },
+    { pageSlug: "jobs", title: "SSC CGL 2025 Exam Schedule", description: "Tier 1 exam in June 2025 — check dates", link: "#", icon: "📅", badge: "UPDATE", buttonText: "View" },
+    { pageSlug: "jobs", title: "RRB NTPC Result Declared", description: "Check your CBT 1 result now", link: "#", icon: "✅", badge: "RESULT", buttonText: "Check Result" },
+    { pageSlug: "education", title: "TG EAPCET 2025 Counselling Started", description: "Register for web counselling before deadline", link: "#", icon: "🎓", badge: "NEW", buttonText: "Register" },
+    { pageSlug: "education", title: "NEET UG 2025 Admit Cards Released", description: "Download your hall ticket from NTA website", link: "#", icon: "🎟️", badge: "HALL TICKET", buttonText: "Download" },
+    { pageSlug: "education", title: "JEE Main 2025 Session 2 Results", description: "Results announced — check your score", link: "#", icon: "📊", badge: "RESULT", buttonText: "Check Score" },
+    { pageSlug: "govt-services", title: "Aadhaar Free Update Deadline Extended", description: "Update documents free until March 2025", link: "#", icon: "🆔", badge: "ALERT", buttonText: "Update Now" },
+    { pageSlug: "govt-services", title: "Passport Seva — New Appointment Slots", description: "Book your passport appointment online", link: "#", icon: "✈️", badge: "INFO", buttonText: "Book Slot" },
+    { pageSlug: "govt-services", title: "Ration Card Online Application Open", description: "Apply for new food security card via MeeSeva", link: "#", icon: "🛒", badge: "NEW", buttonText: "Apply" },
+  ];
+  for (let i = 0; i < updateSeeds.length; i++) {
+    await db.latestUpdate.create({ data: { ...updateSeeds[i], order: i, visible: true, published: true } });
+  }
 }
 
 // ---------- Fetch full content tree ----------
@@ -673,7 +706,19 @@ export async function getContent(includeHidden = false): Promise<ContentData> {
     id: l.id, slug: l.slug, title: l.title, content: l.content, icon: l.icon, visible: l.visible, order: l.order,
   }));
 
-  return { settings, pages: pageData, articles, socialLinks, newspapers, legalPages };
+  // Fetch latest updates
+  const updateRows = await db.latestUpdate.findMany({
+    where: includeHidden ? undefined : { visible: true, published: true },
+    orderBy: { priority: "asc" },
+  });
+  const latestUpdates: LatestUpdateData[] = updateRows.map((u) => ({
+    id: u.id, pageSlug: u.pageSlug, title: u.title, description: u.description, link: u.link,
+    icon: u.icon, badge: u.badge, buttonText: u.buttonText, priority: u.priority,
+    visible: u.visible, published: u.published,
+    createdAt: u.createdAt.toISOString(), updatedAt: u.updatedAt.toISOString(),
+  }));
+
+  return { settings, pages: pageData, articles, socialLinks, newspapers, legalPages, latestUpdates };
 }
 
 export async function getSettings(): Promise<Record<string, string>> {

@@ -106,7 +106,7 @@ function renderSection(section: string): void {
   } else {
     const page = state.content.pages.find((p) => p.slug === section);
     if (page) {
-      main.innerHTML = `<section data-view="${esc(section)}">${buildPageView(page)}</section>`;
+      main.innerHTML = `<section data-view="${esc(section)}">${buildPageView(page, state.content.latestUpdates || [])}</section>`;
     } else {
       main.innerHTML = `<div class="note-box">Page not found.</div>`;
     }

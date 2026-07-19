@@ -120,6 +120,7 @@ function buildShell(): string {
           ${sideLink("categories", "Categories", AICON.categories)}
           ${sideLink("cards", "Cards", AICON.cards)}
           ${sideLink("articles", "Articles & News", `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8M15 18h-5M10 6h8v4h-8V6Z"/></svg>`)}
+          ${sideLink("updates", "Latest Updates", `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0 1 18 14.158V11a6.002 6.002 0 0 0-4-5.659V5a2 2 0 1 0-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 1 1-6 0v-1m6 0H9"/></svg>`)}
         </div>
         <div class="admin-sidebar-group">
           <div class="admin-sidebar-label">Publishing</div>
@@ -181,6 +182,7 @@ function renderView(view: string): void {
   else if (view === "cards") renderCards(content);
   else if (view === "articles") renderArticles(content);
   else if (view === "social") renderSocial(content);
+  else if (view === "updates") renderUpdates(content);
   else if (view === "newspapers") renderNewspapers(content);
   else if (view === "legal") renderLegal(content);
   else if (view === "about-settings") renderAboutSettings(content);
@@ -626,6 +628,53 @@ async function delArticle(id: string, title: string): Promise<void> {
   } catch (e: any) { toast(e.message, "error"); }
 }
 
+// ---------- LATEST UPDATES ----------
+async function renderUpdates(c: HTMLElement): Promise<void> {
+  c.innerHTML = `<div style="margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><h1 style="margin:0;font-size:22px;font-weight:800">Latest Updates</h1><p style="margin:4px 0 0;font-size:13px;color:var(--fg-soft)">Cards shown at top of Jobs, Education & Govt Services pages</p></div><button class="btn btn-primary btn-sm" id="upd-add">${AICON.plus} Add Update</button></div>
+    <div class="adm-toolbar"><select class="adm-select" id="upd-page-filter"><option value="">All Pages</option><option value="jobs">Jobs</option><option value="education">Education</option><option value="govt-services">Govt Services</option></select></div>
+    <div id="upd-wrap"><div class="note-box">Loading…</div></div>`;
+  $("#upd-add")!.addEventListener("click", () => openUpdateDrawer(null));
+  $("#upd-page-filter")!.addEventListener("change", (e) => { (aState as any).updFilter = (e.target as HTMLSelectElement).value; loadUpdatesTable(); });
+  await loadUpdatesTable();
+}
+async function loadUpdatesTable(): Promise<void> {
+  const wrap = $("#upd-wrap")!;
+  const params = new URLSearchParams();
+  const st = aState as any;
+  if (st.updFilter) params.set("pageSlug", st.updFilter);
+  try {
+    const data = await api(`/api/admin/updates?${params}`);
+    wrap.innerHTML = `<div class="adm-table-wrap"><table class="adm-table"><thead><tr><th>Title</th><th>Page</th><th>Badge</th><th>Link</th><th>Visible</th><th style="text-align:right">Actions</th></tr></thead><tbody>${data.updates.map((u: any) => `<tr>
+      <td><div class="cell-title">${esc(u.icon)} ${esc(u.title)}</div><div class="cell-sub">${esc(u.description || "")}</div></td>
+      <td>${esc(u.pageSlug)}</td><td>${esc(u.badge || "—")}</td>
+      <td><code style="font-size:11px;word-break:break-all">${esc((u.link || "#").slice(0, 30))}</code></td>
+      <td><span class="adm-toggle ${u.visible ? "on" : ""}" onclick="admin.toggleUpdate('${u.id}',${!u.visible})"></span></td>
+      <td><div class="adm-row-actions" style="justify-content:flex-end"><button class="adm-row-btn" onclick="admin.editUpdate('${u.id}')" title="Edit">${AICON.edit}</button><button class="adm-row-btn danger" onclick="admin.delUpdate('${u.id}','${esc(u.title.slice(0, 25))}')" title="Delete">${AICON.trash}</button></div></td>
+    </tr>`).join("") || `<tr><td colspan="6" style="text-align:center;padding:30px;color:var(--fg-soft)">No updates yet. Click "Add Update" to create one.</td></tr>`}</tbody></table></div>`;
+  } catch { wrap.innerHTML = `<div class="note-box">Failed to load</div>`; }
+}
+function openUpdateDrawer(upd: any): void {
+  const isEdit = !!upd;
+  openDrawer(isEdit ? "Edit Update" : "Add Update", `<form id="upd-form" class="adm-form-grid">
+    <div class="adm-field adm-form-full"><label>Title</label><input name="title" required value="${esc(upd?.title || "")}" /></div>
+    <div class="adm-field"><label>Page</label><select name="pageSlug"><option value="jobs" ${upd?.pageSlug==="jobs"?"selected":""}>Jobs</option><option value="education" ${upd?.pageSlug==="education"?"selected":""}>Education</option><option value="govt-services" ${upd?.pageSlug==="govt-services"?"selected":""}>Govt Services</option></select></div>
+    <div class="adm-field"><label>Icon (emoji)</label><input name="icon" value="${esc(upd?.icon || "📢")}" /></div>
+    <div class="adm-field"><label>Badge (NEW, RESULT, ALERT, etc.)</label><input name="badge" value="${esc(upd?.badge || "")}" /></div>
+    <div class="adm-field"><label>Button Text</label><input name="buttonText" value="${esc(upd?.buttonText || "")}" placeholder="e.g. Apply Now" /></div>
+    <div class="adm-field adm-form-full"><label>Description</label><input name="description" value="${esc(upd?.description || "")}" /></div>
+    <div class="adm-field adm-form-full"><label>Link URL</label><input name="link" value="${esc(upd?.link || "#")}" placeholder="https://... or # for none" /></div>
+    <div class="adm-field"><label>Priority (sort order)</label><input name="priority" type="number" value="${upd?.priority ?? 0}" /></div>
+    <div class="adm-check-row"><input type="checkbox" name="visible" ${upd?.visible !== false ? "checked" : ""} /><label>Visible</label></div>
+  </form>`, async () => {
+    const fd = new FormData($("#upd-form") as HTMLFormElement);
+    const body: any = Object.fromEntries(fd.entries()); body.visible = !!fd.get("visible"); body.priority = parseInt(body.priority, 10) || 0;
+    try { if (isEdit) await api(`/api/admin/updates?id=${upd.id}`, { method: "PUT", body: JSON.stringify(body) }); else await api("/api/admin/updates", { method: "POST", body: JSON.stringify(body) }); toast("Saved", "success"); closeDrawer(); await reloadContent(); await loadUpdatesTable(); } catch (e: any) { toast(e.message, "error"); }
+  });
+}
+async function editUpdate(id: string): Promise<void> { const data = await api("/api/admin/updates"); openUpdateDrawer(data.updates.find((u: any) => u.id === id)); }
+async function delUpdate(id: string, title: string): Promise<void> { if (!confirm(`Delete "${title}"?`)) return; try { await api(`/api/admin/updates?id=${id}`, { method: "DELETE" }); toast("Deleted", "success"); await reloadContent(); await loadUpdatesTable(); } catch (e: any) { toast(e.message, "error"); } }
+async function toggleUpdate(id: string, visible: boolean): Promise<void> { try { await api(`/api/admin/updates?id=${id}`, { method: "PUT", body: JSON.stringify({ visible }) }); await reloadContent(); await loadUpdatesTable(); } catch {} }
+
 // ---------- SOCIAL MEDIA ----------
 async function renderSocial(c: HTMLElement): Promise<void> {
   c.innerHTML = `<div style="margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><h1 style="margin:0;font-size:22px;font-weight:800">Social Media</h1><p style="margin:4px 0 0;font-size:13px;color:var(--fg-soft)">Manage social links shown on the About page</p></div><button class="btn btn-primary btn-sm" id="soc-add">${AICON.plus} Add Link</button></div><div id="soc-wrap"><div class="note-box">Loading…</div></div>`;
@@ -993,5 +1042,6 @@ export function setupAdminGlobal(): void {
     editSocial, delSocial, toggleSocial,
     editNewspaper, delNewspaper,
     editLegal, delLegal,
+    editUpdate, delUpdate, toggleUpdate,
   };
 }
