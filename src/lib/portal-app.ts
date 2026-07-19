@@ -836,6 +836,65 @@ function filterNewspapers(category: string, btn: HTMLElement): void {
   });
 }
 
+// ---------- In-page search ----------
+function inPageSearch(q: string): void {
+  const ql = q.trim().toLowerCase();
+  const clearBtn = document.getElementById("inpage-search-clear");
+  const countEl = document.getElementById("inpage-search-count");
+  if (clearBtn) clearBtn.classList.toggle("show", ql.length > 0);
+  // Search all cards on the page (within .card elements inside #portal-main)
+  const cards = $all("#portal-main .card");
+  let visible = 0;
+  cards.forEach((card) => {
+    const text = (card.textContent || "").toLowerCase();
+    const match = ql.length === 0 || text.includes(ql);
+    (card as HTMLElement).style.display = match ? "" : "none";
+    if (match) visible++;
+  });
+  // Also search article cards
+  const artCards = $all("#portal-main .article-card");
+  artCards.forEach((card) => {
+    const text = (card.textContent || "").toLowerCase();
+    const match = ql.length === 0 || text.includes(ql);
+    (card as HTMLElement).style.display = match ? "" : "none";
+    if (match) visible++;
+  });
+  // Also search AI tool tags
+  const tags = $all("#portal-main .ai-tag");
+  tags.forEach((tag) => {
+    const text = (tag.textContent || "").toLowerCase();
+    const match = ql.length === 0 || text.includes(ql);
+    (tag as HTMLElement).style.display = match ? "" : "none";
+    if (match) visible++;
+  });
+  // Show/hide section headers based on whether they have visible cards
+  $all("#portal-main .sec-head").forEach((head) => {
+    const section = head.parentElement;
+    if (!section) return;
+    const hasCards = section.querySelectorAll(".card:not([style*='display: none']), .article-card:not([style*='display: none']), .ai-tag:not([style*='display: none'])").length;
+    (head as HTMLElement).style.display = ql.length === 0 || hasCards ? "" : "none";
+    // Hide the grid too if no cards visible
+    const grid = section.querySelector(".grid-cards, .article-grid, .ai-tool-tags");
+    if (grid) (grid as HTMLElement).style.display = ql.length === 0 || hasCards ? "" : "none";
+  });
+  // Update count
+  if (countEl) {
+    if (ql.length === 0) {
+      countEl.classList.remove("show");
+      countEl.textContent = "";
+    } else {
+      countEl.classList.add("show");
+      countEl.textContent = `${visible} found`;
+    }
+  }
+}
+
+function clearInPageSearch(): void {
+  const input = document.getElementById("inpage-search-input") as HTMLInputElement | null;
+  if (input) input.value = "";
+  inPageSearch("");
+}
+
 // ---------- Admin (direct access, auth removed — will add later) ----------
 async function openAdmin(): Promise<void> {
   state.adminMode = true;
@@ -865,6 +924,7 @@ export function setupPortalGlobal(): void {
     filterBookmarks, removeBookmark, addBookmark,
     filterHistory, clearHistory,
     filterNewspapers,
+    inPageSearch, clearInPageSearch,
   };
 }
 

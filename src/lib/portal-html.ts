@@ -144,8 +144,6 @@ export function buildHeader(settings: Record<string, string>, navPages: PageData
             .filter((p) => !p.isHome)
             .map((p) => `<button class="nav-pill" data-nav="${esc(p.slug)}" onclick="portal.go('${esc(p.slug)}')">${esc(p.title.split(" &")[0].split(" to")[0])}</button>`)
             .join("")}
-          <button class="nav-pill" data-nav="quick-links" onclick="portal.go('quick-links')">Quick Links</button>
-          <button class="nav-pill" data-nav="resources" onclick="portal.go('resources')">Resources</button>
           <button class="nav-pill" data-nav="about" onclick="portal.go('about')">About</button>
           <button class="nav-pill" data-nav="bookmarks" onclick="portal.go('bookmarks')">🔖</button>
           <button class="nav-pill" data-nav="history" onclick="portal.go('history')">📜</button>
@@ -194,8 +192,6 @@ export function buildHeader(settings: Record<string, string>, navPages: PageData
             .filter((p) => !p.isHome)
             .map((p) => `<button class="mobile-nav-pill" data-mnav="${esc(p.slug)}" onclick="portal.go('${esc(p.slug)}')">${esc(p.title.split(" &")[0].split(" to")[0])}</button>`)
             .join("")}
-          <button class="mobile-nav-pill" data-mnav="quick-links" onclick="portal.go('quick-links')">Quick Links</button>
-          <button class="mobile-nav-pill" data-mnav="resources" onclick="portal.go('resources')">Resources</button>
           <button class="mobile-nav-pill" data-mnav="about" onclick="portal.go('about')">About</button>
           <button class="mobile-nav-pill" data-mnav="bookmarks" onclick="portal.go('bookmarks')">🔖 Bookmarks</button>
           <button class="mobile-nav-pill" data-mnav="history" onclick="portal.go('history')">📜 History</button>
@@ -330,6 +326,16 @@ function pageHero(page: PageData): string {
   </div>`;
 }
 
+// In-page search bar — appears on every content page
+function inPageSearchBar(pageSlug: string): string {
+  return `<div class="inpage-search">
+    <span class="ips-icon">${ICON.search}</span>
+    <input type="search" id="inpage-search-input" placeholder="Search within this page..." oninput="portal.inPageSearch(this.value)" />
+    <span class="ips-count" id="inpage-search-count"></span>
+    <span class="ips-clear" id="inpage-search-clear" onclick="portal.clearInPageSearch()">✕</span>
+  </div>`;
+}
+
 // ---------- Generic page view — dispatches to page-specific builders ----------
 export function buildPageView(page: PageData): string {
   if (page.slug === "jobs") return buildJobsPage(page);
@@ -351,6 +357,7 @@ function buildJobsPage(page: PageData): string {
 
   return `<div class="section-spacing">
     ${pageHero(page)}
+    ${inPageSearchBar(page.slug)}
 
     ${notifCat ? `<section>
       <h3 style="margin:0 0 12px;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--fg)"><span style="width:8px;height:8px;border-radius:999px;background:var(--accent);animation:pulse 1.5s ease infinite"></span>Latest Notifications</h3>
@@ -383,6 +390,7 @@ function buildSidebarPage(page: PageData, sidebarLabel: string, prefix: string):
 
   return `<div class="section-spacing">
     ${pageHero(page)}
+    ${inPageSearchBar(page.slug)}
 
     <section class="sidebar-layout">
       <div class="sidebar">
@@ -429,6 +437,7 @@ function buildSimplePage(page: PageData, kind: string): string {
 
   return `<div class="section-spacing">
     ${pageHero(page)}
+    ${inPageSearchBar(page.slug)}
     ${kind === "ai-tools" ? `<div class="grid-cards grid-3">${sections}</div>` : sections}
     ${buildArticlesSection(page.slug)}
   </div>`;
