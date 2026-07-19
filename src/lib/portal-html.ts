@@ -102,6 +102,27 @@ export function catBlock(cat: CategoryData, accent = "acc-primary"): string {
   </div>`;
 }
 
+// ---------- "All" block — shows all cards from all categories combined ----------
+export function allBlock(cats: CategoryData[], title: string, icon: string, accent = "acc-primary"): string {
+  const allCards = cats.flatMap((c) => c.cards);
+  return `<div class="cat-block" data-cat-id="all">
+    <div class="cat-block-head">
+      <div class="cbh-icon ${accent}">${esc(icon)}</div>
+      <div>
+        <h3>${esc(title)}</h3>
+        <p>${allCards.length} resources available across ${cats.length} categories</p>
+      </div>
+    </div>
+    <div class="grid-cards grid-4">
+      ${allCards.map((c) => linkCard(c)).join("")}
+    </div>
+  </div>`;
+}
+
+function allJobsBlock(cats: CategoryData[]): string {
+  return allBlock(cats, "All Jobs", "📋", "acc-primary");
+}
+
 // ---------- Header ----------
 export function buildHeader(settings: Record<string, string>, navPages: PageData[]): string {
   const siteName = settings.siteName || "Venkat Insights";
@@ -123,6 +144,11 @@ export function buildHeader(settings: Record<string, string>, navPages: PageData
             .filter((p) => !p.isHome)
             .map((p) => `<button class="nav-pill" data-nav="${esc(p.slug)}" onclick="portal.go('${esc(p.slug)}')">${esc(p.title.split(" &")[0].split(" to")[0])}</button>`)
             .join("")}
+          <button class="nav-pill" data-nav="quick-links" onclick="portal.go('quick-links')">Quick Links</button>
+          <button class="nav-pill" data-nav="resources" onclick="portal.go('resources')">Resources</button>
+          <button class="nav-pill" data-nav="about" onclick="portal.go('about')">About</button>
+          <button class="nav-pill" data-nav="bookmarks" onclick="portal.go('bookmarks')">🔖</button>
+          <button class="nav-pill" data-nav="history" onclick="portal.go('history')">📜</button>
           <button class="nav-pill" data-nav="admin" onclick="portal.openAdmin()" style="color:var(--purple)">⚙ Admin</button>
         </div>
       </nav>
@@ -168,6 +194,11 @@ export function buildHeader(settings: Record<string, string>, navPages: PageData
             .filter((p) => !p.isHome)
             .map((p) => `<button class="mobile-nav-pill" data-mnav="${esc(p.slug)}" onclick="portal.go('${esc(p.slug)}')">${esc(p.title.split(" &")[0].split(" to")[0])}</button>`)
             .join("")}
+          <button class="mobile-nav-pill" data-mnav="quick-links" onclick="portal.go('quick-links')">Quick Links</button>
+          <button class="mobile-nav-pill" data-mnav="resources" onclick="portal.go('resources')">Resources</button>
+          <button class="mobile-nav-pill" data-mnav="about" onclick="portal.go('about')">About</button>
+          <button class="mobile-nav-pill" data-mnav="bookmarks" onclick="portal.go('bookmarks')">🔖 Bookmarks</button>
+          <button class="mobile-nav-pill" data-mnav="history" onclick="portal.go('history')">📜 History</button>
           <button class="mobile-nav-pill" data-mnav="admin" onclick="portal.openAdmin()" style="color:var(--purple)">⚙ Admin</button>
         </div>
       </div>
@@ -328,9 +359,10 @@ function buildJobsPage(page: PageData): string {
 
     ${jobCats.length ? `<section>
       <div class="tab-bar" id="job-tabs">
-        ${jobCats.map((cat, i) => `<button class="tab-chip ${i === 0 ? "active" : ""}" data-jobtab="${esc(cat.id)}" onclick="portal.switchJobTab('${esc(cat.id)}')"><span class="tc-icon">${esc(cat.icon)}</span>${esc(cat.title)}</button>`).join("")}
+        <button class="tab-chip active" data-jobtab="all" onclick="portal.switchJobTab('all')"><span class="tc-icon">📋</span>All Jobs</button>
+        ${jobCats.map((cat) => `<button class="tab-chip" data-jobtab="${esc(cat.id)}" onclick="portal.switchJobTab('${esc(cat.id)}')"><span class="tc-icon">${esc(cat.icon)}</span>${esc(cat.title)}</button>`).join("")}
       </div>
-      <div id="job-content">${firstCat ? catBlock(firstCat, ACCENTS[0]) : ""}</div>
+      <div id="job-content">${allJobsBlock(jobCats)}</div>
     </section>` : ""}
 
     ${resultsCat ? `<section>
@@ -357,11 +389,12 @@ function buildSidebarPage(page: PageData, sidebarLabel: string, prefix: string):
         <div class="sidebar-card">
           <div class="sidebar-label">${esc(sidebarLabel)}</div>
           <div class="sidebar-list" id="${prefix}-sidebar">
-            ${normalCats.map((cat, i) => `<button class="sidebar-item ${i === 0 ? "active" : ""}" data-${prefix}side="${esc(cat.id)}" onclick="${switchFn}('${esc(cat.id)}')"><span class="si-icon">${esc(cat.icon)}</span>${esc(cat.title)}</button>`).join("")}
+            <button class="sidebar-item active" data-${prefix}side="all" onclick="${switchFn}('all')"><span class="si-icon">📋</span>All ${esc(sidebarLabel)}</button>
+            ${normalCats.map((cat) => `<button class="sidebar-item" data-${prefix}side="${esc(cat.id)}" onclick="${switchFn}('${esc(cat.id)}')"><span class="si-icon">${esc(cat.icon)}</span>${esc(cat.title)}</button>`).join("")}
           </div>
         </div>
       </div>
-      <div id="${prefix}-content">${firstCat ? catBlock(firstCat, ACCENTS[0]) : ""}</div>
+      <div id="${prefix}-content">${allBlock(normalCats, `All ${sidebarLabel}`, "📋", "acc-primary")}</div>
     </section>
 
     ${emergencyCat ? `<section class="emergency-section">
@@ -488,14 +521,13 @@ export function buildSearchResults(query: string, content: ContentData): string 
 }
 
 // ---------- Footer ----------
-export function buildFooter(settings: Record<string, string>): string {
+export function buildFooter(settings: Record<string, string>, legalPages?: { slug: string; title: string; icon: string }[]): string {
   const siteName = settings.siteName || "Venkat Insights";
   const logoLetter = settings.logoLetter || "V";
   const about = settings.footerAbout || "";
   const email = settings.contactEmail || "";
   const phone = settings.contactPhone || "";
   const address = settings.contactAddress || "";
-  const footerLinks = (settings.footerLinks || "").split("|").filter(Boolean);
   return `<footer class="portal-footer">
     <div class="footer-inner">
       <div>
@@ -503,10 +535,13 @@ export function buildFooter(settings: Record<string, string>): string {
         <p class="footer-desc">${esc(about)}</p>
       </div>
       <div class="footer-col"><h4>Quick Links</h4><ul>
-        <li>${ICON.briefcase} Latest Job Notifications</li><li>🎓 Entrance Exams</li><li>🌐 Government Services</li><li>${ICON.wrench} Useful Tools</li>
+        <li><a onclick="portal.go('quick-links')" style="cursor:pointer;color:inherit">${ICON.briefcase} Quick Links</a></li>
+        <li><a onclick="portal.go('resources')" style="cursor:pointer;color:inherit">📚 Resources</a></li>
+        <li><a onclick="portal.go('about')" style="cursor:pointer;color:inherit">👤 About</a></li>
+        <li><a onclick="portal.go('bookmarks')" style="cursor:pointer;color:inherit">🔖 Bookmarks</a></li>
       </ul></div>
-      <div class="footer-col"><h4>Resources</h4><ul>
-        <li>Telangana Government Jobs</li><li>Central Government Jobs</li><li>Railway & Banking Jobs</li><li>Defence & PSU Jobs</li><li>Results & Hall Tickets</li>
+      <div class="footer-col"><h4>Legal</h4><ul>
+        ${(legalPages || []).map((l) => `<li><a onclick="portal.go('legal-${esc(l.slug)}')" style="cursor:pointer;color:inherit">${esc(l.icon)} ${esc(l.title)}</a></li>`).join("")}
       </ul></div>
       <div class="footer-col"><h4>Stay Connected</h4><ul>
         <li>${ICON.mail} ${esc(email)}</li><li>${ICON.phone} ${esc(phone)}</li><li>${ICON.pin} ${esc(address)}</li>
@@ -514,7 +549,9 @@ export function buildFooter(settings: Record<string, string>): string {
     </div>
     <div class="footer-bottom">
       <p>© ${new Date().getFullYear()} ${esc(siteName)}. All rights reserved.</p>
-      <div class="footer-links">${footerLinks.map((l) => `<span>${esc(l)}</span>`).join("<span>·</span>")}</div>
+      <div class="footer-links">
+        ${(legalPages || []).map((l) => `<a onclick="portal.go('legal-${esc(l.slug)}')" style="cursor:pointer;color:inherit">${esc(l.title)}</a>`).join("<span>·</span>")}
+      </div>
     </div>
     <p class="footer-disclaimer">We are not affiliated with any government body. Links redirect to official portals. Please verify information on official websites.</p>
   </footer>`;

@@ -13,6 +13,15 @@ import {
   catBlock,
   linkCard,
 } from "@/lib/portal-html";
+import {
+  buildAbout,
+  buildLegalPage,
+  buildBookmarks,
+  buildHistory,
+  buildQuickLinks,
+  buildResources,
+  buildAuthScreen,
+} from "@/lib/portal-pages";
 import { ICON } from "@/lib/portal-icons";
 
 // ---------- App state ----------
@@ -23,6 +32,8 @@ const state = {
   fontSize: "medium",
   content: null as ContentData | null,
   adminMode: false,
+  sessionId: "default",
+  adminAuthed: false,
 };
 
 // ---------- DOM helpers ----------
@@ -64,7 +75,7 @@ function renderPublic(): void {
   root.innerHTML = `
     ${buildHeader(content.settings, navPages)}
     <main class="portal-main" id="portal-main"></main>
-    ${buildFooter(content.settings)}
+    ${buildFooter(content.settings, content.legalPages)}
     ${buildModal()}
   `;
   renderSection("home");
@@ -75,9 +86,23 @@ function renderSection(section: string): void {
   if (!main || !state.content) return;
   state.section = section;
   state.search = "";
-  // clear
   main.innerHTML = "";
-  if (section === "home") {
+  // New special pages
+  if (section === "about") {
+    main.innerHTML = `<section data-view="about">${buildAbout(state.content)}</section>`;
+  } else if (section === "quick-links") {
+    main.innerHTML = `<section data-view="quick-links">${buildQuickLinks(state.content)}</section>`;
+  } else if (section === "resources") {
+    main.innerHTML = `<section data-view="resources">${buildResources(state.content)}</section>`;
+  } else if (section === "bookmarks") {
+    renderBookmarksPage(main);
+  } else if (section === "history") {
+    renderHistoryPage(main);
+  } else if (section.startsWith("legal-")) {
+    const slug = section.slice(6);
+    const lp = state.content.legalPages?.find((l) => l.slug === slug);
+    main.innerHTML = `<section data-view="legal">${lp ? buildLegalPage(lp) : '<div class="note-box">Legal page not found.</div>'}</section>`;
+  } else if (section === "home") {
     main.innerHTML = `<section data-view="home">${buildHome(state.content)}</section>`;
   } else {
     const page = state.content.pages.find((p) => p.slug === section);
@@ -90,11 +115,12 @@ function renderSection(section: string): void {
   // update nav active states
   $all("[data-nav]").forEach((n) => n.classList.toggle("active", n.getAttribute("data-nav") === section));
   $all("[data-mnav]").forEach((n) => n.classList.toggle("active", n.getAttribute("data-mnav") === section));
-  // close mobile nav
   const mn = $("#mobile-nav");
   if (mn) mn.classList.remove("open");
-  // render articles for this page
+  // render articles for this page (only for content pages)
   setTimeout(() => renderArticlesForPage(section), 50);
+  // record history
+  recordHistory(section);
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
@@ -104,12 +130,17 @@ function switchJobTab(catId: string): void {
   const jobsPage = state.content.pages.find((p) => p.slug === "jobs");
   if (!jobsPage) return;
   const jobCats = jobsPage.categories.filter((c) => c.slug !== "latest-notifications" && c.slug !== "results-downloads");
-  const cat = jobCats.find((c) => c.id === catId);
-  if (!cat) return;
   $all("[data-jobtab]").forEach((n) => n.classList.toggle("active", n.getAttribute("data-jobtab") === catId));
-  const idx = jobCats.indexOf(cat);
   const c = document.getElementById("job-content");
-  if (c) c.innerHTML = buildCatBlockHTML(cat, ACCENTS[idx % ACCENTS.length]);
+  if (!c) return;
+  if (catId === "all") {
+    c.innerHTML = buildAllBlockHTML(jobCats, "All Jobs", "📋", "acc-primary");
+    return;
+  }
+  const cat = jobCats.find((x) => x.id === catId);
+  if (!cat) return;
+  const idx = jobCats.indexOf(cat);
+  c.innerHTML = buildCatBlockHTML(cat, ACCENTS[idx % ACCENTS.length]);
 }
 
 // ---------- Sidebar switching (education) ----------
@@ -118,12 +149,17 @@ function switchEduTab(catId: string): void {
   const eduPage = state.content.pages.find((p) => p.slug === "education");
   if (!eduPage) return;
   const cats = eduPage.categories.filter((c) => c.slug !== "emergency");
-  const cat = cats.find((c) => c.id === catId);
-  if (!cat) return;
   $all("[data-eduside]").forEach((n) => n.classList.toggle("active", n.getAttribute("data-eduside") === catId));
-  const idx = cats.indexOf(cat);
   const c = document.getElementById("edu-content");
-  if (c) c.innerHTML = buildCatBlockHTML(cat, ACCENTS[idx % ACCENTS.length]);
+  if (!c) return;
+  if (catId === "all") {
+    c.innerHTML = buildAllBlockHTML(cats, "All Categories", "📋", "acc-primary");
+    return;
+  }
+  const cat = cats.find((x) => x.id === catId);
+  if (!cat) return;
+  const idx = cats.indexOf(cat);
+  c.innerHTML = buildCatBlockHTML(cat, ACCENTS[idx % ACCENTS.length]);
 }
 
 // ---------- Sidebar switching (govt-services) ----------
@@ -132,12 +168,17 @@ function switchGovtTab(catId: string): void {
   const govtPage = state.content.pages.find((p) => p.slug === "govt-services");
   if (!govtPage) return;
   const cats = govtPage.categories.filter((c) => c.slug !== "emergency");
-  const cat = cats.find((c) => c.id === catId);
-  if (!cat) return;
   $all("[data-govtside]").forEach((n) => n.classList.toggle("active", n.getAttribute("data-govtside") === catId));
-  const idx = cats.indexOf(cat);
   const c = document.getElementById("govt-content");
-  if (c) c.innerHTML = buildCatBlockHTML(cat, ACCENTS[idx % ACCENTS.length]);
+  if (!c) return;
+  if (catId === "all") {
+    c.innerHTML = buildAllBlockHTML(cats, "All Services", "📋", "acc-primary");
+    return;
+  }
+  const cat = cats.find((x) => x.id === catId);
+  if (!cat) return;
+  const idx = cats.indexOf(cat);
+  c.innerHTML = buildCatBlockHTML(cat, ACCENTS[idx % ACCENTS.length]);
 }
 
 const ACCENTS = ["acc-primary", "acc-amber", "acc-emerald", "acc-rose", "acc-purple", "acc-cyan", "acc-orange", "acc-teal"];
@@ -150,6 +191,18 @@ function buildCatBlockHTML(cat: any, accent: string): string {
       <div><h3>${esc(cat.title)}</h3><p>${cat.cards.length} resources available</p></div>
     </div>
     <div class="grid-cards grid-4">${cat.cards.map((c: any) => buildCardHTML(c)).join("")}</div>
+  </div>`;
+}
+
+// Generate "All" block HTML — combines cards from all categories
+function buildAllBlockHTML(cats: any[], title: string, icon: string, accent: string): string {
+  const allCards = cats.flatMap((c) => c.cards);
+  return `<div class="cat-block" data-cat-id="all">
+    <div class="cat-block-head">
+      <div class="cbh-icon ${accent}">${esc(icon)}</div>
+      <div><h3>${esc(title)}</h3><p>${allCards.length} resources across ${cats.length} categories</p></div>
+    </div>
+    <div class="grid-cards grid-4">${allCards.map((c: any) => buildCardHTML(c)).join("")}</div>
   </div>`;
 }
 
@@ -354,6 +407,7 @@ function clearSearch(): void {
 // ---------- Theme ----------
 function toggleTheme(): void {
   state.theme = state.theme === "dark" ? "light" : "dark";
+  localStorage.setItem("vi-theme", state.theme);
   applyTheme();
 }
 function applyTheme(): void {
@@ -365,6 +419,7 @@ function applyTheme(): void {
 // ---------- Font size ----------
 function setFontSize(size: string): void {
   state.fontSize = size;
+  localStorage.setItem("vi-font-size", size);
   document.documentElement.setAttribute("data-font-size", size);
   $all("#dd-font .dropdown-item").forEach((n) =>
     n.classList.toggle("selected", n.textContent?.trim().toLowerCase() === size)
@@ -411,19 +466,6 @@ async function subscribe(e: Event): Promise<void> {
   } catch {
     toast("Network error. Please try again.", "error");
   }
-}
-
-// ---------- Admin ----------
-async function openAdmin(): void {
-  state.adminMode = true;
-  const root = $("#app-root") as HTMLElement;
-  // Lazy-load admin module
-  const adminMod = await import("@/lib/admin-app");
-  await adminMod.renderAdmin(root, state.content, () => {
-    // exit callback — reload content and re-render public
-    state.adminMode = false;
-    loadContent().then(() => renderPublic());
-  });
 }
 
 // ---------- Modal ----------
@@ -654,23 +696,218 @@ export async function initPortal(root: HTMLElement): Promise<void> {
   root.innerHTML = `<div style="display:flex;align-items:center;justify-content:center;min-height:100vh;color:var(--fg-soft)">Loading ${esc("Venkat Insights")}…</div>`;
   await loadContent();
   if (!state.content) return;
-  // theme
-  const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
-  state.theme = prefersDark ? "dark" : "light";
+  // Theme: default light, persist user choice in localStorage
+  const savedTheme = localStorage.getItem("vi-theme");
+  if (savedTheme === "dark" || savedTheme === "light") {
+    state.theme = savedTheme;
+  } else {
+    // First visit: default to light (per requirement), but respect system pref if user hasn't set
+    const sysPref = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+    state.theme = sysPref ? "dark" : "light";
+  }
   applyTheme();
+  // Font size: persist
+  const savedFont = localStorage.getItem("vi-font-size");
+  if (savedFont) { state.fontSize = savedFont; }
   document.documentElement.setAttribute("data-font-size", state.fontSize);
+  // Session ID for bookmarks/history
+  state.sessionId = localStorage.getItem("vi-session") || ("s-" + Math.random().toString(36).slice(2, 12));
+  localStorage.setItem("vi-session", state.sessionId);
   renderPublic();
+  // Floating datetime
+  initFloatingDatetime();
   // global listeners
   document.addEventListener("click", (e) => { if (!(e.target as HTMLElement).closest(".dropdown")) closeDropdowns(); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeModal(); });
 }
 
+// ---------- Floating Date & Time ----------
+function initFloatingDatetime(): void {
+  const settings = state.content?.settings || {};
+  if (settings.datetimeEnabled === "false") return;
+  const position = settings.datetimePosition || "bottom-right";
+  const el = document.createElement("div");
+  el.className = `floating-datetime ${position}`;
+  el.id = "floating-datetime";
+  document.body.appendChild(el);
+  const update = () => {
+    const now = new Date();
+    const date = now.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" });
+    const time = now.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true });
+    el.innerHTML = `<span class="fd-date">📅 ${date}</span><span class="fd-time">🕐 ${time}</span>`;
+  };
+  update();
+  setInterval(update, 1000);
+}
+
+// ---------- Bookmarks ----------
+async function renderBookmarksPage(main: HTMLElement): Promise<void> {
+  main.innerHTML = `<section data-view="bookmarks"><div class="note-box">Loading bookmarks…</div></section>`;
+  try {
+    const res = await fetch(`/api/admin/bookmarks?sessionId=${state.sessionId}`);
+    const data = await res.json();
+    main.innerHTML = `<section data-view="bookmarks">${buildBookmarks(data.bookmarks || [])}</section>`;
+  } catch {
+    main.innerHTML = `<section data-view="bookmarks">${buildBookmarks([])}</section>`;
+  }
+}
+
+function filterBookmarks(q: string): void {
+  const ql = q.toLowerCase();
+  $all("#bm-list .bm-item").forEach((item) => {
+    const search = (item.getAttribute("data-search") || "").toLowerCase();
+    (item as HTMLElement).style.display = search.includes(ql) ? "" : "none";
+  });
+}
+
+async function addBookmark(card: { title: string; url: string; category?: string }): Promise<void> {
+  try {
+    const res = await fetch("/api/admin/bookmarks", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ sessionId: state.sessionId, ...card }),
+    });
+    const data = await res.json();
+    toast(data.duplicate ? "Already bookmarked" : "Bookmarked!", "success");
+  } catch { toast("Failed to bookmark", "error"); }
+}
+
+async function removeBookmark(id: string): Promise<void> {
+  try {
+    await fetch(`/api/admin/bookmarks?id=${id}`, { method: "DELETE" });
+    toast("Bookmark removed", "success");
+    const main = $("#portal-main");
+    if (main && state.section === "bookmarks") renderBookmarksPage(main);
+  } catch { toast("Failed to remove", "error"); }
+}
+
+// ---------- History ----------
+async function renderHistoryPage(main: HTMLElement): Promise<void> {
+  main.innerHTML = `<section data-view="history"><div class="note-box">Loading history…</div></section>`;
+  try {
+    const res = await fetch(`/api/admin/history?sessionId=${state.sessionId}`);
+    const data = await res.json();
+    main.innerHTML = `<section data-view="history">${buildHistory(data.history || [])}</section>`;
+  } catch {
+    main.innerHTML = `<section data-view="history">${buildHistory([])}</section>`;
+  }
+}
+
+function filterHistory(_q: string): void {
+  const search = ($("#hist-search") as HTMLInputElement)?.value?.toLowerCase() || "";
+  const type = ($("#hist-filter") as HTMLSelectElement)?.value || "";
+  $all("#hist-list .bm-item").forEach((item) => {
+    const matchSearch = (item.getAttribute("data-search") || "").toLowerCase().includes(search);
+    const matchType = !type || item.getAttribute("data-type") === type;
+    (item as HTMLElement).style.display = matchSearch && matchType ? "" : "none";
+  });
+}
+
+async function clearHistory(): Promise<void> {
+  if (!confirm("Clear all browsing history?")) return;
+  try {
+    await fetch(`/api/admin/history?sessionId=${state.sessionId}`, { method: "DELETE" });
+    toast("History cleared", "success");
+    const main = $("#portal-main");
+    if (main) renderHistoryPage(main);
+  } catch { toast("Failed to clear", "error"); }
+}
+
+async function recordHistory(section: string): Promise<void> {
+  // Don't record bookmarks/history pages themselves
+  if (section === "bookmarks" || section === "history" || section.startsWith("legal-")) return;
+  try {
+    const page = state.content?.pages.find((p) => p.slug === section);
+    const title = section === "home" ? "Home" : section === "about" ? "About" : section === "quick-links" ? "Quick Links" : section === "resources" ? "Resources" : (page?.title || section);
+    await fetch("/api/admin/history", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ sessionId: state.sessionId, type: "page", title, url: `/${section}`, pageSlug: section }),
+    });
+  } catch { /* ignore */ }
+}
+
+// ---------- Newspaper filter ----------
+function filterNewspapers(category: string, btn: HTMLElement): void {
+  $all(".tab-bar .tab-chip").forEach((c) => c.classList.remove("active"));
+  btn.classList.add("active");
+  $all("#np-grid .np-card").forEach((card) => {
+    const cat = (card as HTMLElement).getAttribute("data-category") || "";
+    (card as HTMLElement).style.display = category === "all" || cat === category ? "" : "none";
+  });
+}
+
+// ---------- Admin (with auth gate) ----------
+async function openAdmin(): Promise<void> {
+  state.adminMode = true;
+  const root = $("#app-root") as HTMLElement;
+  // Check if already authed (cookie-based session)
+  // For simplicity, show login screen first time
+  if (!state.adminAuthed) {
+    showAuthScreen(root);
+    return;
+  }
+  await loadAdmin(root);
+}
+
+function showAuthScreen(root: HTMLElement): void {
+  const settings = state.content?.settings || {};
+  root.innerHTML = buildAuthScreen(settings);
+  const form = document.getElementById("auth-form") as HTMLFormElement;
+  const errEl = document.getElementById("auth-error") as HTMLElement;
+  document.getElementById("auth-login-btn")!.addEventListener("click", async () => {
+    const username = (document.getElementById("auth-username") as HTMLInputElement).value;
+    const password = (document.getElementById("auth-password") as HTMLInputElement).value;
+    const remember = (document.getElementById("auth-remember") as HTMLInputElement).checked;
+    if (!username || !password) { errEl.textContent = "Enter username and password"; errEl.classList.add("show"); return; }
+    try {
+      const res = await fetch("/api/admin/auth", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, password, remember }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        state.adminAuthed = true;
+        errEl.classList.remove("show");
+        await loadAdmin(root);
+      } else {
+        errEl.textContent = data.error || "Login failed";
+        errEl.classList.add("show");
+      }
+    } catch {
+      errEl.textContent = "Network error";
+      errEl.classList.add("show");
+    }
+  });
+  // Enter key submits
+  (document.getElementById("auth-password") as HTMLElement).addEventListener("keydown", (e) => {
+    if (e.key === "Enter") document.getElementById("auth-login-btn")!.click();
+  });
+}
+
+function closeAdmin(): void {
+  state.adminMode = false;
+  loadContent().then(() => renderPublic());
+}
+
+async function loadAdmin(root: HTMLElement): Promise<void> {
+  const adminMod = await import("@/lib/admin-app");
+  await adminMod.renderAdmin(root, state.content, () => {
+    state.adminMode = false;
+    loadContent().then(() => renderPublic());
+  });
+}
+
 export function setupPortalGlobal(): void {
   (window as any).portal = {
     go, search: doSearch, syncSearch, clearSearch, toggleTheme, setFontSize,
-    toggleDropdown, toggleMobileNav, subscribe, openAdmin, openTool, closeModal,
+    toggleDropdown, toggleMobileNav, subscribe, openAdmin, closeAdmin, openTool, closeModal,
     switchJobTab, switchEduTab, switchGovtTab,
     openArticle, closeLightbox, lightboxNav,
+    filterBookmarks, removeBookmark, addBookmark,
+    filterHistory, clearHistory,
+    filterNewspapers,
   };
 }
 

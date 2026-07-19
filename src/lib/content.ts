@@ -475,6 +475,67 @@ export async function seedIfEmpty(): Promise<void> {
       featured: false,
     },
   });
+
+  // ---- Social Links ----
+  const socialDefaults = [
+    { platform: "whatsapp", label: "WhatsApp", url: "https://wa.me/919000000000", icon: "💬" },
+    { platform: "facebook", label: "Facebook", url: "#", icon: "📘" },
+    { platform: "instagram", label: "Instagram", url: "#", icon: "📷" },
+    { platform: "twitter", label: "X (Twitter)", url: "#", icon: "🐦" },
+    { platform: "youtube", label: "YouTube", url: "#", icon: "▶️" },
+    { platform: "telegram", label: "Telegram", url: "#", icon: "✈️" },
+    { platform: "linkedin", label: "LinkedIn", url: "#", icon: "💼" },
+    { platform: "github", label: "GitHub", url: "#", icon: "🐙" },
+    { platform: "website", label: "Website", url: "#", icon: "🌐" },
+    { platform: "email", label: "Email", url: "mailto:venkat@venkatinsights.in", icon: "✉️" },
+  ];
+  for (let i = 0; i < socialDefaults.length; i++) {
+    const s = socialDefaults[i];
+    await db.socialLink.create({ data: { platform: s.platform, label: s.label, url: s.url, icon: s.icon, enabled: true, order: i } });
+  }
+
+  // ---- Newspapers ----
+  const newspaperSeeds = [
+    { name: "Eenadu", websiteUrl: "https://www.eenadu.net/", category: "telugu", language: "telugu", description: "Largest Telugu daily" },
+    { name: "Sakshi", websiteUrl: "https://www.sakshi.com/", category: "telugu", language: "telugu", description: "Telugu news daily" },
+    { name: "Andhra Jyothy", websiteUrl: "https://www.andhrajyothy.com/", category: "telugu", language: "telugu", description: "Telugu newspaper" },
+    { name: "Namaste Telangana", websiteUrl: "https://www.namasthetelangaana.com/", category: "telugu", language: "telugu", description: "Telangana Telugu daily" },
+    { name: "The Hindu", websiteUrl: "https://www.thehindu.com/", category: "english", language: "english", description: "National English daily" },
+    { name: "Times of India", websiteUrl: "https://timesofindia.indiatimes.com/", category: "english", language: "english", description: "India's largest daily" },
+    { name: "Indian Express", websiteUrl: "https://indianexpress.com/", category: "english", language: "english", description: "Investigative journalism" },
+    { name: "Deccan Chronicle", websiteUrl: "https://www.deccanchronicle.com/", category: "english", language: "english", description: "South India focus" },
+    { name: "Economic Times", websiteUrl: "https://economictimes.indiatimes.com/", category: "business", language: "english", description: "Business & markets" },
+    { name: "Business Standard", websiteUrl: "https://www.business-standard.com/", category: "business", language: "english", description: "Finance & economy" },
+  ];
+  for (let i = 0; i < newspaperSeeds.length; i++) {
+    const n = newspaperSeeds[i];
+    await db.newspaper.create({ data: { ...n, order: i, status: "published" } });
+  }
+
+  // ---- Legal Pages ----
+  const legalSeeds = [
+    {
+      slug: "privacy-policy",
+      title: "Privacy Policy",
+      icon: "🔒",
+      content: "Privacy Policy\n\nLast updated: January 2025\n\n1. Information We Collect\nVenkat Insights ('we', 'us') collects minimal information necessary to provide our services. This includes email addresses voluntarily provided for newsletter subscriptions and anonymous browsing data for analytics.\n\n2. How We Use Your Information\n- To send job notifications and updates you've subscribed to\n- To improve our website content and user experience\n- To respond to your inquiries and support requests\n\n3. Information Sharing\nWe do not sell, rent, or share your personal information with third parties. We only disclose information when required by law.\n\n4. Cookies\nThis website uses essential cookies for theme preferences and bookmarks. No tracking cookies are used.\n\n5. Third-Party Links\nOur website contains links to external government and news websites. We are not responsible for the privacy practices of these external sites.\n\n6. Data Security\nWe implement appropriate security measures to protect your information from unauthorized access.\n\n7. Your Rights\nYou may request access to, correction of, or deletion of your personal data at any time by contacting us.\n\n8. Changes to This Policy\nWe may update this policy periodically. Continued use of the website constitutes acceptance of changes.\n\nContact: support@venkatinsights.in",
+    },
+    {
+      slug: "terms-of-service",
+      title: "Terms of Service",
+      icon: "📋",
+      content: "Terms of Service\n\nLast updated: January 2025\n\n1. Acceptance of Terms\nBy accessing Venkat Insights, you agree to these Terms of Service. If you do not agree, please discontinue use.\n\n2. Service Description\nVenkat Insights is a free informational portal providing government job notifications, entrance exam details, government service links, news, and utility tools.\n\n3. User Responsibilities\n- Use the website for lawful purposes only\n- Do not attempt to disrupt or compromise website security\n- Do not misuse or scrape content without permission\n\n4. Intellectual Property\nAll original content on this website is owned by Venkat Insights. Linked external content belongs to respective owners.\n\n5. Disclaimer of Liability\nThis website provides informational links only. We are not affiliated with any government body. Users must verify all information on official websites. We are not liable for any losses arising from use of this website.\n\n6. Third-Party Links\nExternal links are provided for convenience. We do not endorse and are not responsible for third-party content.\n\n7. Service Availability\nWe strive for 99% uptime but do not guarantee uninterrupted access. Maintenance may cause temporary outages.\n\n8. Changes to Terms\nWe reserve the right to modify these terms. Continued use after changes constitutes acceptance.\n\n9. Governing Law\nThese terms are governed by the laws of India. Disputes are subject to Hyderabad jurisdiction.\n\nContact: support@venkatinsights.in",
+    },
+    {
+      slug: "disclaimer",
+      title: "Disclaimer",
+      icon: "⚠️",
+      content: "Disclaimer\n\nLast updated: January 2025\n\n1. No Government Affiliation\nVenkat Insights is an independent informational website. We are NOT affiliated with, endorsed by, or connected to any government body, department, or agency. All trademarks belong to their respective owners.\n\n2. Information Accuracy\nWhile we strive to provide accurate and up-to-date information, we make no warranties or representations regarding completeness, accuracy, reliability, or timeliness. Information may change without notice.\n\n3. External Links\nThis website contains links to external websites (government portals, news sites, etc.). We have no control over the nature, content, and availability of these sites. Inclusion of links does not imply endorsement.\n\n4. Verify Before Acting\nUsers are strongly advised to:\n- Verify all job notifications on official websites before applying\n- Confirm exam dates and eligibility on official portals\n- Check government service requirements on official sites\n- Cross-check news from multiple sources\n\n5. No Liability\nUnder no circumstances shall Venkat Insights be liable for any direct, indirect, incidental, consequential, or punitive damages arising from:\n- Use of or inability to use this website\n- Inaccurate or incomplete information\n- Loss of data or opportunities\n- Actions taken based on website content\n\n6. Job Applications\nWe only provide links to official application portals. We do not process applications, collect fees, or guarantee employment. Never pay anyone claiming to guarantee a job.\n\n7. Tool Accuracy\nInteractive tools (calculators, generators) are provided for convenience. Results may not be 100% accurate. Verify critical calculations independently.\n\n8. User Responsibility\nUsers use this website at their own risk and are responsible for their actions and decisions.\n\nContact: support@venkatinsights.in",
+    },
+  ];
+  for (let i = 0; i < legalSeeds.length; i++) {
+    await db.legalPage.create({ data: { ...legalSeeds[i], order: i, visible: true } });
+  }
 }
 
 // ---------- Fetch full content tree ----------
@@ -584,7 +645,35 @@ export async function getContent(includeHidden = false): Promise<ContentData> {
     updatedAt: a.updatedAt.toISOString(),
   }));
 
-  return { settings, pages: pageData, articles };
+  // Fetch social links
+  const socialRows = await db.socialLink.findMany({
+    where: includeHidden ? undefined : { enabled: true },
+    orderBy: { order: "asc" },
+  });
+  const socialLinks: SocialLinkData[] = socialRows.map((s) => ({
+    id: s.id, platform: s.platform, label: s.label, url: s.url, icon: s.icon, enabled: s.enabled, order: s.order,
+  }));
+
+  // Fetch newspapers
+  const newsRows = await db.newspaper.findMany({
+    where: includeHidden ? undefined : { status: "published" },
+    orderBy: { order: "asc" },
+  });
+  const newspapers: NewspaperData[] = newsRows.map((n) => ({
+    id: n.id, name: n.name, logoUrl: n.logoUrl, websiteUrl: n.websiteUrl, pdfUrl: n.pdfUrl,
+    description: n.description, category: n.category, language: n.language, status: n.status, order: n.order,
+  }));
+
+  // Fetch legal pages
+  const legalRows = await db.legalPage.findMany({
+    where: includeHidden ? undefined : { visible: true },
+    orderBy: { order: "asc" },
+  });
+  const legalPages: LegalPageData[] = legalRows.map((l) => ({
+    id: l.id, slug: l.slug, title: l.title, content: l.content, icon: l.icon, visible: l.visible, order: l.order,
+  }));
+
+  return { settings, pages: pageData, articles, socialLinks, newspapers, legalPages };
 }
 
 export async function getSettings(): Promise<Record<string, string>> {

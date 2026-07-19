@@ -106,6 +106,7 @@ function buildShell(): string {
         </div>
         <div class="admin-topbar-actions">
           <button class="btn btn-outline btn-sm" id="adm-preview">${AICON.eye} <span class="hidden-sm">Live Preview</span></button>
+          <button class="btn btn-outline btn-sm" id="adm-logout" style="color:var(--danger)">Logout</button>
           <button class="btn btn-primary btn-sm" id="adm-exit">← Back to Site</button>
         </div>
       </div>
@@ -119,6 +120,13 @@ function buildShell(): string {
           ${sideLink("categories", "Categories", AICON.categories)}
           ${sideLink("cards", "Cards", AICON.cards)}
           ${sideLink("articles", "Articles & News", `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8M15 18h-5M10 6h8v4h-8V6Z"/></svg>`)}
+        </div>
+        <div class="admin-sidebar-group">
+          <div class="admin-sidebar-label">Publishing</div>
+          ${sideLink("social", "Social Media", `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/></svg>`)}
+          ${sideLink("newspapers", "Newspaper Logos", `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/></svg>`)}
+          ${sideLink("legal", "Legal Pages", `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>`)}
+          ${sideLink("about-settings", "About & Support", `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>`)}
         </div>
         <div class="admin-sidebar-group">
           <div class="admin-sidebar-label">System</div>
@@ -144,6 +152,10 @@ function sideLink(view: string, label: string, icon: string): string {
 
 function bindShell(): void {
   $("#adm-exit")!.addEventListener("click", () => aState.onExit());
+  $("#adm-logout")!.addEventListener("click", async () => {
+    try { await fetch("/api/admin/auth", { method: "DELETE" }); } catch {}
+    aState.onExit();
+  });
   $("#adm-preview")!.addEventListener("click", togglePreview);
   $("#adm-reseed")!.addEventListener("click", async () => {
     if (!confirm("This will WIPE all content and restore the original data. Continue?")) return;
@@ -168,6 +180,10 @@ function renderView(view: string): void {
   else if (view === "categories") renderCategories(content);
   else if (view === "cards") renderCards(content);
   else if (view === "articles") renderArticles(content);
+  else if (view === "social") renderSocial(content);
+  else if (view === "newspapers") renderNewspapers(content);
+  else if (view === "legal") renderLegal(content);
+  else if (view === "about-settings") renderAboutSettings(content);
   else if (view === "settings") renderSettings(content);
   else if (view === "data") renderData(content);
 }
@@ -610,6 +626,165 @@ async function delArticle(id: string, title: string): Promise<void> {
   } catch (e: any) { toast(e.message, "error"); }
 }
 
+// ---------- SOCIAL MEDIA ----------
+async function renderSocial(c: HTMLElement): Promise<void> {
+  c.innerHTML = `<div style="margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><h1 style="margin:0;font-size:22px;font-weight:800">Social Media</h1><p style="margin:4px 0 0;font-size:13px;color:var(--fg-soft)">Manage social links shown on the About page</p></div><button class="btn btn-primary btn-sm" id="soc-add">${AICON.plus} Add Link</button></div><div id="soc-wrap"><div class="note-box">Loading…</div></div>`;
+  $("#soc-add")!.addEventListener("click", () => openSocialDrawer(null));
+  await loadSocialTable();
+}
+async function loadSocialTable(): Promise<void> {
+  const wrap = $("#soc-wrap")!;
+  try {
+    const data = await api("/api/admin/social");
+    wrap.innerHTML = `<div class="adm-table-wrap"><table class="adm-table"><thead><tr><th>Platform</th><th>Label</th><th>URL</th><th>Icon</th><th>Enabled</th><th style="text-align:right">Actions</th></tr></thead><tbody>${data.socialLinks.map((s: any) => `<tr><td><div class="cell-title">${esc(s.platform)}</div></td><td>${esc(s.label)}</td><td><code style="font-size:11px;word-break:break-all">${esc(s.url)}</code></td><td>${esc(s.icon)}</td><td><span class="adm-toggle ${s.enabled ? "on" : ""}" onclick="admin.toggleSocial('${s.id}',${!s.enabled})"></span></td><td><div class="adm-row-actions" style="justify-content:flex-end"><button class="adm-row-btn" onclick="admin.editSocial('${s.id}')" title="Edit">${AICON.edit}</button><button class="adm-row-btn danger" onclick="admin.delSocial('${s.id}','${esc(s.platform)}')" title="Delete">${AICON.trash}</button></div></td></tr>`).join("")}</tbody></table></div>`;
+  } catch { wrap.innerHTML = `<div class="note-box">Failed to load</div>`; }
+}
+function openSocialDrawer(link: any): void {
+  const isEdit = !!link;
+  openDrawer(isEdit ? "Edit Social Link" : "Add Social Link", `<form id="soc-form" class="adm-form-grid">
+    <div class="adm-field"><label>Platform</label><input name="platform" required value="${esc(link?.platform || "")}" placeholder="e.g. whatsapp" /></div>
+    <div class="adm-field"><label>Label</label><input name="label" required value="${esc(link?.label || "")}" /></div>
+    <div class="adm-field adm-form-full"><label>URL</label><input name="url" value="${esc(link?.url || "#")}" /></div>
+    <div class="adm-field"><label>Icon (emoji)</label><input name="icon" value="${esc(link?.icon || "🔗")}" /></div>
+    <div class="adm-check-row"><input type="checkbox" name="enabled" ${link?.enabled !== false ? "checked" : ""} /><label>Enabled</label></div>
+  </form>`, async () => {
+    const fd = new FormData($("#soc-form") as HTMLFormElement);
+    const body = Object.fromEntries(fd.entries()); body.enabled = !!fd.get("enabled");
+    try { if (isEdit) await api(`/api/admin/social?id=${link.id}`, { method: "PUT", body: JSON.stringify(body) }); else await api("/api/admin/social", { method: "POST", body: JSON.stringify(body) }); toast("Saved", "success"); closeDrawer(); await reloadContent(); await loadSocialTable(); } catch (e: any) { toast(e.message, "error"); }
+  });
+}
+async function editSocial(id: string): Promise<void> { const data = await api("/api/admin/social"); openSocialDrawer(data.socialLinks.find((s: any) => s.id === id)); }
+async function delSocial(id: string, platform: string): Promise<void> { if (!confirm(`Delete ${platform}?`)) return; try { await api(`/api/admin/social?id=${id}`, { method: "DELETE" }); toast("Deleted", "success"); await reloadContent(); await loadSocialTable(); } catch (e: any) { toast(e.message, "error"); } }
+async function toggleSocial(id: string, enabled: boolean): Promise<void> { try { await api(`/api/admin/social?id=${id}`, { method: "PUT", body: JSON.stringify({ enabled }) }); await reloadContent(); await loadSocialTable(); } catch {} }
+
+// ---------- NEWSPAPERS ----------
+async function renderNewspapers(c: HTMLElement): Promise<void> {
+  c.innerHTML = `<div style="margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><h1 style="margin:0;font-size:22px;font-weight:800">Newspaper Logos</h1><p style="margin:4px 0 0;font-size:13px;color:var(--fg-soft)">Upload logos, manage website/PDF links</p></div><button class="btn btn-primary btn-sm" id="np-add">${AICON.plus} Add Newspaper</button></div><div id="np-wrap"><div class="note-box">Loading…</div></div>`;
+  $("#np-add")!.addEventListener("click", () => openNewspaperDrawer(null));
+  await loadNewspaperTable();
+}
+async function loadNewspaperTable(): Promise<void> {
+  const wrap = $("#np-wrap")!;
+  try {
+    const data = await api("/api/admin/newspapers");
+    wrap.innerHTML = `<div class="adm-table-wrap"><table class="adm-table"><thead><tr><th>Name</th><th>Logo</th><th>Category</th><th>Language</th><th>Status</th><th style="text-align:right">Actions</th></tr></thead><tbody>${data.newspapers.map((n: any) => `<tr><td><div class="cell-title">${esc(n.name)}</div><div class="cell-sub">${esc(n.description || "")}</div></td><td>${n.logoUrl ? `<img src="${esc(n.logoUrl)}" style="width:40px;height:30px;object-fit:contain" />` : "—"}</td><td>${esc(n.category)}</td><td>${esc(n.language)}</td><td><span class="pill ${n.status === "published" ? "pill-on" : "pill-off"}">${esc(n.status)}</span></td><td><div class="adm-row-actions" style="justify-content:flex-end"><button class="adm-row-btn" onclick="admin.editNewspaper('${n.id}')" title="Edit">${AICON.edit}</button><button class="adm-row-btn danger" onclick="admin.delNewspaper('${n.id}','${esc(n.name)}')" title="Delete">${AICON.trash}</button></div></td></tr>`).join("")}</tbody></table></div>`;
+  } catch { wrap.innerHTML = `<div class="note-box">Failed to load</div>`; }
+}
+function openNewspaperDrawer(np: any): void {
+  const isEdit = !!np;
+  openDrawer(isEdit ? "Edit Newspaper" : "Add Newspaper", `<form id="np-form" class="adm-form-grid">
+    <div class="adm-field"><label>Name</label><input name="name" required value="${esc(np?.name || "")}" /></div>
+    <div class="adm-field"><label>Category</label><select name="category"><option value="english" ${np?.category==="english"?"selected":""}>English</option><option value="telugu" ${np?.category==="telugu"?"selected":""}>Telugu</option><option value="hindi" ${np?.category==="hindi"?"selected":""}>Hindi</option><option value="business" ${np?.category==="business"?"selected":""}>Business</option><option value="sports" ${np?.category==="sports"?"selected":""}>Sports</option></select></div>
+    <div class="adm-field"><label>Language</label><input name="language" value="${esc(np?.language || "english")}" /></div>
+    <div class="adm-field"><label>Status</label><select name="status"><option value="published" ${np?.status==="published"?"selected":""}>Published</option><option value="draft" ${np?.status==="draft"?"selected":""}>Draft</option></select></div>
+    <div class="adm-field adm-form-full"><label>Website URL</label><input name="websiteUrl" value="${esc(np?.websiteUrl || "#")}" /></div>
+    <div class="adm-field adm-form-full"><label>PDF URL (optional)</label><input name="pdfUrl" value="${esc(np?.pdfUrl || "")}" /></div>
+    <div class="adm-field adm-form-full"><label>Logo URL</label><input name="logoUrl" id="np-logo-url" value="${esc(np?.logoUrl || "")}" placeholder="Upload or paste URL" /></div>
+    <div class="adm-field adm-form-full"><label>Upload Logo</label><div class="adm-upload-row"><input type="file" id="np-upload" accept="image/*" /><span class="adm-upload-status" id="np-upload-status"></span></div></div>
+    <div class="adm-field adm-form-full"><label>Description</label><textarea name="description">${esc(np?.description || "")}</textarea></div>
+  </form>`, async () => {
+    const fd = new FormData($("#np-form") as HTMLFormElement);
+    const body = Object.fromEntries(fd.entries());
+    try { if (isEdit) await api(`/api/admin/newspapers?id=${np.id}`, { method: "PUT", body: JSON.stringify(body) }); else await api("/api/admin/newspapers", { method: "POST", body: JSON.stringify(body) }); toast("Saved", "success"); closeDrawer(); await reloadContent(); await loadNewspaperTable(); } catch (e: any) { toast(e.message, "error"); }
+  });
+  const upload = document.getElementById("np-upload") as HTMLInputElement;
+  if (upload) upload.addEventListener("change", async () => {
+    if (!upload.files?.length) return;
+    const fd = new FormData(); fd.append("file", upload.files[0]);
+    const status = document.getElementById("np-upload-status")!;
+    status.textContent = "Uploading...";
+    try { const res = await fetch("/api/admin/upload", { method: "POST", body: fd }); const data = await res.json(); if (data.url) (document.getElementById("np-logo-url") as HTMLInputElement).value = data.url; status.textContent = "Done!"; } catch { status.textContent = "Failed"; }
+    setTimeout(() => (status.textContent = ""), 2000);
+  });
+}
+async function editNewspaper(id: string): Promise<void> { const data = await api("/api/admin/newspapers"); openNewspaperDrawer(data.newspapers.find((n: any) => n.id === id)); }
+async function delNewspaper(id: string, name: string): Promise<void> { if (!confirm(`Delete ${name}?`)) return; try { await api(`/api/admin/newspapers?id=${id}`, { method: "DELETE" }); toast("Deleted", "success"); await reloadContent(); await loadNewspaperTable(); } catch (e: any) { toast(e.message, "error"); } }
+
+// ---------- LEGAL PAGES ----------
+async function renderLegal(c: HTMLElement): Promise<void> {
+  c.innerHTML = `<div style="margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><h1 style="margin:0;font-size:22px;font-weight:800">Legal Pages</h1><p style="margin:4px 0 0;font-size:13px;color:var(--fg-soft)">Privacy Policy, Terms, Disclaimer — editable</p></div><button class="btn btn-primary btn-sm" id="lp-add">${AICON.plus} Add Page</button></div><div id="lp-wrap"><div class="note-box">Loading…</div></div>`;
+  $("#lp-add")!.addEventListener("click", () => openLegalDrawer(null));
+  await loadLegalTable();
+}
+async function loadLegalTable(): Promise<void> {
+  const wrap = $("#lp-wrap")!;
+  try {
+    const data = await api("/api/admin/legal");
+    wrap.innerHTML = `<div class="adm-table-wrap"><table class="adm-table"><thead><tr><th>Title</th><th>Slug</th><th>Icon</th><th>Visible</th><th style="text-align:right">Actions</th></tr></thead><tbody>${data.legalPages.map((l: any) => `<tr><td><div class="cell-title">${esc(l.title)}</div></td><td><code style="font-size:11px">${esc(l.slug)}</code></td><td>${esc(l.icon)}</td><td><span class="pill ${l.visible ? "pill-on" : "pill-off"}">${l.visible ? "Visible" : "Hidden"}</span></td><td><div class="adm-row-actions" style="justify-content:flex-end"><button class="adm-row-btn" onclick="admin.editLegal('${l.id}')" title="Edit">${AICON.edit}</button><button class="adm-row-btn danger" onclick="admin.delLegal('${l.id}','${esc(l.title)}')" title="Delete">${AICON.trash}</button></div></td></tr>`).join("")}</tbody></table></div>`;
+  } catch { wrap.innerHTML = `<div class="note-box">Failed to load</div>`; }
+}
+function openLegalDrawer(lp: any): void {
+  const isEdit = !!lp;
+  openDrawer(isEdit ? "Edit Legal Page" : "Add Legal Page", `<form id="lp-form" class="adm-form-grid">
+    <div class="adm-field"><label>Title</label><input name="title" required value="${esc(lp?.title || "")}" /></div>
+    <div class="adm-field"><label>Slug</label><input name="slug" value="${esc(lp?.slug || "")}" placeholder="auto" /></div>
+    <div class="adm-field"><label>Icon (emoji)</label><input name="icon" value="${esc(lp?.icon || "📄")}" /></div>
+    <div class="adm-check-row"><input type="checkbox" name="visible" ${lp?.visible !== false ? "checked" : ""} /><label>Visible in footer</label></div>
+    <div class="adm-field adm-form-full"><label>Content</label><textarea name="content" style="min-height:200px">${esc(lp?.content || "")}</textarea></div>
+  </form>`, async () => {
+    const fd = new FormData($("#lp-form") as HTMLFormElement);
+    const body = Object.fromEntries(fd.entries()); body.visible = !!fd.get("visible");
+    try { if (isEdit) await api(`/api/admin/legal?id=${lp.id}`, { method: "PUT", body: JSON.stringify(body) }); else await api("/api/admin/legal", { method: "POST", body: JSON.stringify(body) }); toast("Saved", "success"); closeDrawer(); await reloadContent(); await loadLegalTable(); } catch (e: any) { toast(e.message, "error"); }
+  });
+}
+async function editLegal(id: string): Promise<void> { const data = await api("/api/admin/legal"); openLegalDrawer(data.legalPages.find((l: any) => l.id === id)); }
+async function delLegal(id: string, title: string): Promise<void> { if (!confirm(`Delete ${title}?`)) return; try { await api(`/api/admin/legal?id=${id}`, { method: "DELETE" }); toast("Deleted", "success"); await reloadContent(); await loadLegalTable(); } catch (e: any) { toast(e.message, "error"); } }
+
+// ---------- ABOUT & SUPPORT SETTINGS ----------
+async function renderAboutSettings(c: HTMLElement): Promise<void> {
+  const s = aState.content?.settings || {};
+  c.innerHTML = `<div style="margin-bottom:20px"><h1 style="margin:0;font-size:22px;font-weight:800">About & Support Settings</h1><p style="margin:4px 0 0;font-size:13px;color:var(--fg-soft)">Profile, mission, support QR — all editable</p></div>
+    <form id="about-form" class="adm-panel"><div class="adm-panel-body adm-form-grid">
+      <div class="adm-field adm-form-full" style="grid-column:1/-1"><h3 style="margin:0 0 8px">Profile</h3></div>
+      <div class="adm-field"><label>Name</label><input name="aboutName" value="${esc(s.aboutName || "")}" /></div>
+      <div class="adm-field"><label>Role</label><input name="aboutRole" value="${esc(s.aboutRole || "")}" /></div>
+      <div class="adm-field adm-form-full"><label>Bio</label><textarea name="aboutBio">${esc(s.aboutBio || "")}</textarea></div>
+      <div class="adm-field"><label>Profile Photo URL</label><input name="aboutPhoto" id="about-photo" value="${esc(s.aboutPhoto || "")}" placeholder="Upload or paste URL" /></div>
+      <div class="adm-field"><label>Upload Photo</label><div class="adm-upload-row"><input type="file" id="about-upload" accept="image/*" /><span class="adm-upload-status" id="about-upload-status"></span></div></div>
+      <div class="adm-field"><label>Email</label><input name="aboutEmail" value="${esc(s.aboutEmail || "")}" /></div>
+      <div class="adm-field"><label>Phone</label><input name="aboutPhone" value="${esc(s.aboutPhone || "")}" /></div>
+      <div class="adm-field adm-form-full"><label>Location</label><input name="aboutLocation" value="${esc(s.aboutLocation || "")}" /></div>
+      <div class="adm-field adm-form-full"><label>Mission</label><textarea name="aboutMission">${esc(s.aboutMission || "")}</textarea></div>
+      <div class="adm-field adm-form-full"><label>Why This Website</label><textarea name="aboutWhy">${esc(s.aboutWhy || "")}</textarea></div>
+      <div class="adm-field adm-form-full"><label>Features (pipe | separated)</label><textarea name="aboutFeatures">${esc(s.aboutFeatures || "")}</textarea></div>
+      <div class="adm-field adm-form-full" style="grid-column:1/-1;margin-top:16px"><h3 style="margin:0 0 8px">Support Section</h3></div>
+      <div class="adm-field"><label>Support Title</label><input name="supportTitle" value="${esc(s.supportTitle || "")}" /></div>
+      <div class="adm-field"><label>UPI ID</label><input name="supportUpiId" value="${esc(s.supportUpiId || "")}" /></div>
+      <div class="adm-field adm-form-full"><label>Support Message</label><textarea name="supportMessage">${esc(s.supportMessage || "")}</textarea></div>
+      <div class="adm-field adm-form-full"><label>Thank You Message</label><textarea name="supportThankYou">${esc(s.supportThankYou || "")}</textarea></div>
+      <div class="adm-field"><label>QR Image URL</label><input name="supportQrImage" id="about-qr" value="${esc(s.supportQrImage || "")}" /></div>
+      <div class="adm-field"><label>QR Label</label><input name="supportQrLabel" value="${esc(s.supportQrLabel || "")}" /></div>
+      <div class="adm-field"><label>Upload QR Image</label><div class="adm-upload-row"><input type="file" id="qr-upload" accept="image/*" /><span class="adm-upload-status" id="qr-upload-status"></span></div></div>
+      <div class="adm-field adm-form-full"><label>Buy Me a Coffee URL</label><input name="supportBmcUrl" value="${esc(s.supportBmcUrl || "")}" /></div>
+      <div class="adm-field adm-form-full" style="grid-column:1/-1;margin-top:16px"><h3 style="margin:0 0 8px">Theme & Datetime</h3></div>
+      <div class="adm-field"><label>Default Theme</label><select name="defaultTheme"><option value="light" ${s.defaultTheme==="light"?"selected":""}>Light</option><option value="dark" ${s.defaultTheme==="dark"?"selected":""}>Dark</option></select></div>
+      <div class="adm-field"><label>Floating Datetime Position</label><select name="datetimePosition"><option value="bottom-right" ${s.datetimePosition==="bottom-right"?"selected":""}>Bottom Right</option><option value="bottom-left" ${s.datetimePosition==="bottom-left"?"selected":""}>Bottom Left</option><option value="top-right" ${s.datetimePosition==="top-right"?"selected":""}>Top Right</option><option value="top-left" ${s.datetimePosition==="top-left"?"selected":""}>Top Left</option></select></div>
+      <div class="adm-check-row"><input type="checkbox" name="datetimeEnabled" ${s.datetimeEnabled !== "false" ? "checked" : ""} /><label>Enable Floating Datetime</label></div>
+    </div>
+    <div class="adm-panel-head" style="border-top:1px solid var(--border);border-bottom:none"><div></div><button type="submit" class="btn btn-primary">Save About & Support</button></div>
+    </form>`;
+  $("#about-form")!.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target as HTMLFormElement);
+    const body = Object.fromEntries(fd.entries()); body.datetimeEnabled = !!fd.get("datetimeEnabled");
+    try { await api("/api/admin/settings", { method: "PUT", body: JSON.stringify(body) }); await reloadContent(); toast("Saved — site updated", "success"); } catch (e: any) { toast(e.message, "error"); }
+  });
+  // Upload handlers
+  const setupUpload = (inputId: string, targetId: string, statusId: string) => {
+    const input = document.getElementById(inputId) as HTMLInputElement;
+    if (!input) return;
+    input.addEventListener("change", async () => {
+      if (!input.files?.length) return;
+      const fd = new FormData(); fd.append("file", input.files[0]);
+      const status = document.getElementById(statusId)!; status.textContent = "Uploading...";
+      try { const res = await fetch("/api/admin/upload", { method: "POST", body: fd }); const data = await res.json(); if (data.url) (document.getElementById(targetId) as HTMLInputElement).value = data.url; status.textContent = "Done!"; } catch { status.textContent = "Failed"; }
+      setTimeout(() => (status.textContent = ""), 2000);
+    });
+  };
+  setupUpload("about-upload", "about-photo", "about-upload-status");
+  setupUpload("qr-upload", "about-qr", "qr-upload-status");
+}
+
 // ---------- SETTINGS ----------
 async function renderSettings(c: HTMLElement): Promise<void> {
   const s = aState.content?.settings || {};
@@ -815,5 +990,8 @@ export function setupAdminGlobal(): void {
   (window as any).admin = {
     go: renderView, closeDrawer, toggle, move, moveCard, del, duplicate, bulk,
     editPage, editCategory, editCard, editArticle, delArticle,
+    editSocial, delSocial, toggleSocial,
+    editNewspaper, delNewspaper,
+    editLegal, delLegal,
   };
 }
