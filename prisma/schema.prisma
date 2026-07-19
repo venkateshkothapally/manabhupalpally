@@ -10,21 +10,80 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-model User {
-  id        String   @id @default(cuid())
-  email     String   @unique
-  name      String?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+// ---------- Content Model (single source of truth) ----------
+// Page → Category → Card hierarchy. Everything on the website is managed here.
+
+model Page {
+  id          String     @id @default(cuid())
+  slug        String     @unique
+  title       String
+  subtitle    String?
+  description String?
+  icon        String     @default("📄")
+  color       String     @default("primary")
+  isHome      Boolean    @default(false)
+  visible     Boolean    @default(true)
+  published   Boolean    @default(true)
+  order       Int        @default(0)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  categories  Category[]
 }
 
-model Post {
-  id        String   @id @default(cuid())
-  title     String
-  content   String?
-  published Boolean  @default(false)
-  authorId  String
-  createdAt DateTime @default(now())
+model Category {
+  id          String   @id @default(cuid())
+  pageId      String
+  slug        String
+  title       String
+  subtitle    String?
+  description String?
+  icon        String   @default("📁")
+  color       String   @default("primary")
+  visible     Boolean  @default(true)
+  published   Boolean  @default(true)
+  order       Int      @default(0)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  page        Page     @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  cards       Card[]
+
+  @@unique([pageId, slug])
+}
+
+model Card {
+  id           String   @id @default(cuid())
+  pageId       String
+  categoryId   String
+  title        String
+  subtitle     String?
+  description  String?
+  image        String?
+  icon         String?
+  link         String   @default("#")
+  buttonText   String?
+  action       String?
+  badge        String?
+  featured     Boolean  @default(false)
+  popular      Boolean  @default(false)
+  isNew        Boolean  @default(false)
+  verified     Boolean  @default(false)
+  priority     Int      @default(0)
+  visible      Boolean  @default(true)
+  published    Boolean  @default(true)
+  archived     Boolean  @default(false)
+  tags         String   @default("")
+  keywords     String   @default("")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  category     Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@index([pageId])
+  @@index([categoryId])
+}
+
+model Setting {
+  key       String   @id
+  value     String   @default("")
   updatedAt DateTime @updatedAt
 }
 
@@ -33,11 +92,4 @@ model Subscriber {
   email     String   @unique
   categories String  @default("all")
   createdAt DateTime @default(now())
-}
-
-model JobView {
-  id        String   @id @default(cuid())
-  title     String
-  category  String
-  viewedAt  DateTime @default(now())
 }

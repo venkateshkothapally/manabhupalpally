@@ -2,16 +2,17 @@
 
 import { useEffect, useRef } from "react";
 import { initPortal, setupPortalGlobal, PORTAL_CSS } from "@/lib/portal-app";
+import { setupAdminGlobal } from "@/lib/admin-app";
 
-// This is a thin React shell. The entire portal is built with vanilla
-// HTML, CSS, and JavaScript — React is only the bootstrapper that mounts
-// the vanilla app into the DOM.
+// Thin React shell. The entire portal + admin dashboard is built with
+// vanilla HTML, CSS, and JavaScript. React only mounts the app.
 export default function Home() {
   const rootRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!rootRef.current) return;
     setupPortalGlobal();
+    setupAdminGlobal();
     initPortal(rootRef.current);
   }, []);
 

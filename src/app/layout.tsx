@@ -8,10 +8,11 @@ const geistSans = Geist({
 });
 
 export const metadata: Metadata = {
-  title: "Sarkari Naukri Hub — Jobs, Education & Govt Services Portal",
+  title: "Venkat Insights — Jobs, Education & Govt Services Portal",
   description:
     "One-stop portal for Government Jobs, Recruitment Notifications, Entrance Exams, Government Services, News, and Useful Tools. Telangana & Central Government updates.",
   keywords: [
+    "Venkat Insights",
     "Sarkari Naukri",
     "Government Jobs",
     "TSPSC",
@@ -24,7 +25,7 @@ export const metadata: Metadata = {
     "Entrance Exams",
     "Govt Services",
   ],
-  authors: [{ name: "Sarkari Naukri Hub" }],
+  authors: [{ name: "Venkat Insights" }],
 };
 
 export default function RootLayout({
