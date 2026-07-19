@@ -11,8 +11,6 @@ datasource db {
 }
 
 // ---------- Content Model (single source of truth) ----------
-// Page → Category → Card hierarchy. Everything on the website is managed here.
-
 model Page {
   id          String     @id @default(cuid())
   slug        String     @unique
@@ -93,13 +91,13 @@ model Article {
   slug           String   @unique
   title          String
   description    String?
-  content        String?  // Markdown / HTML body
-  pageSlug       String   @default("news") // which page it appears on
-  category       String?  // article category label
+  content        String?
+  pageSlug       String   @default("news")
+  category       String?
   tags           String   @default("")
   featuredImage  String?
-  images         String   @default("[]") // JSON array of {url, caption, alt}
-  status         String   @default("published") // draft | published | scheduled | archived
+  images         String   @default("[]")
+  status         String   @default("published")
   author         String   @default("Admin")
   publishDate    DateTime @default(now())
   seoTitle       String?
@@ -111,6 +109,89 @@ model Article {
 
   @@index([pageSlug])
   @@index([status])
+}
+
+// ---------- Social Media Links ----------
+model SocialLink {
+  id        String   @id @default(cuid())
+  platform  String   @unique
+  label     String
+  url       String   @default("#")
+  icon      String   @default("🔗")
+  enabled   Boolean  @default(true)
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// ---------- Newspaper Logos ----------
+model Newspaper {
+  id          String   @id @default(cuid())
+  name        String
+  logoUrl     String?
+  websiteUrl  String   @default("#")
+  pdfUrl      String?
+  description String?
+  category    String   @default("english")
+  language    String   @default("english")
+  status      String   @default("published")
+  order       Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([category])
+  @@index([status])
+}
+
+// ---------- Legal Pages ----------
+model LegalPage {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  title       String
+  content     String
+  icon        String   @default("📄")
+  visible     Boolean  @default(true)
+  order       Int      @default(0)
+  updatedAt   DateTime @updatedAt
+}
+
+// ---------- Bookmarks (client-side via API, future user accounts) ----------
+model Bookmark {
+  id        String   @id @default(cuid())
+  sessionId String
+  cardId    String?
+  articleId String?
+  title     String
+  url       String
+  category  String?
+  note      String?
+  createdAt DateTime @default(now())
+
+  @@index([sessionId])
+}
+
+// ---------- Browsing History ----------
+model History {
+  id        String   @id @default(cuid())
+  sessionId String
+  type      String
+  itemId    String?
+  title     String
+  url       String
+  pageSlug  String?
+  createdAt DateTime @default(now())
+
+  @@index([sessionId])
+}
+
+// ---------- Admin Authentication ----------
+model AdminUser {
+  id              String   @id @default(cuid())
+  username        String   @unique
+  passwordHash    String
+  email           String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
 }
 
 model Subscriber {

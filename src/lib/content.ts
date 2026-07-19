@@ -102,10 +102,46 @@ export interface ArticleData {
   updatedAt: string;
 }
 
+export interface SocialLinkData {
+  id: string;
+  platform: string;
+  label: string;
+  url: string;
+  icon: string;
+  enabled: boolean;
+  order: number;
+}
+
+export interface NewspaperData {
+  id: string;
+  name: string;
+  logoUrl: string | null;
+  websiteUrl: string;
+  pdfUrl: string | null;
+  description: string | null;
+  category: string;
+  language: string;
+  status: string;
+  order: number;
+}
+
+export interface LegalPageData {
+  id: string;
+  slug: string;
+  title: string;
+  content: string;
+  icon: string;
+  visible: boolean;
+  order: number;
+}
+
 export interface ContentData {
   settings: Record<string, string>;
   pages: PageData[];
   articles: ArticleData[];
+  socialLinks: SocialLinkData[];
+  newspapers: NewspaperData[];
+  legalPages: LegalPageData[];
 }
 
 // ---------- Default settings ----------
@@ -119,12 +155,36 @@ const DEFAULT_SETTINGS: Record<string, string> = {
   contactPhone: "1800-XXX-XXXX",
   contactAddress: "Hyderabad, Telangana",
   footerLinks: "Privacy Policy|Terms of Service|Disclaimer",
-  socialTwitter: "#",
-  socialFacebook: "#",
-  socialYoutube: "#",
   seoTitle: "Venkat Insights — Jobs, Education & Govt Services Portal",
   seoDescription:
     "One-stop portal for Government Jobs, Recruitment Notifications, Entrance Exams, Government Services, News, and Useful Tools.",
+  // About page
+  aboutName: "Venkat",
+  aboutRole: "Founder & Curator",
+  aboutBio: "Passionate about making government services, job notifications, and educational resources accessible to everyone in one place. Venkat Insights is built to simplify access to opportunities and information.",
+  aboutPhoto: "",
+  aboutEmail: "venkat@venkatinsights.in",
+  aboutPhone: "+91 90000 00000",
+  aboutLocation: "Hyderabad, Telangana, India",
+  aboutMission: "To empower every aspirant with timely, accurate, and organized access to government jobs, entrance exams, services, and news — completely free of charge.",
+  aboutWhy: "This website was created to solve the fragmented information problem. Students and job seekers had to visit dozens of sites. Venkat Insights brings everything under one roof with a powerful CMS.",
+  aboutFeatures: "Centralized CMS|Dynamic content management|Multi-page job portal|Education entrance exams|Government services hub|News & e-papers|11 interactive tools|85+ AI tools|Article publishing|Image galleries|Dark mode|Responsive design|Search & bookmarks|Admin control panel",
+  // Support
+  supportTitle: "Support Venkat Insights",
+  supportMessage: "If Venkat Insights has helped you find a job, exam, or service, consider supporting us. Your contribution keeps this portal free and ad-free for everyone.",
+  supportThankYou: "Thank you for your support! Every contribution helps us maintain and improve this free resource for the community.",
+  supportQrImage: "/uploads/phonepe-qr.jpeg",
+  supportQrLabel: "Scan to Pay via UPI",
+  supportUpiId: "venkat@upi",
+  supportBmcUrl: "#",
+  // Theme
+  defaultTheme: "light",
+  // Floating datetime
+  datetimeEnabled: "true",
+  datetimePosition: "bottom-right",
+  // Admin
+  adminUsername: "admin",
+  adminPassword: "admin123",
 };
 
 // ---------- Card emoji icons per category (for visual variety) ----------
