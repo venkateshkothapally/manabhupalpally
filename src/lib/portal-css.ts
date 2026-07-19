@@ -131,8 +131,7 @@ input, select, textarea { font-family: inherit; }
 .nav-pill:hover { color: var(--fg); }
 .nav-pill.active { background: var(--primary); color: var(--primary-fg); box-shadow: var(--shadow-sm); }
 
-.header-search { display: none; position: relative; flex: 1; max-width: 280px; }
-@media (min-width: 1024px) { .header-search { display: block; } }
+.header-search { display: flex; position: relative; flex: 1; max-width: 280px; min-width: 120px; }
 .header-search input {
   width: 100%; height: 36px; padding: 0 12px 0 34px;
   border: 1px solid var(--border); border-radius: 999px;
@@ -145,7 +144,7 @@ input, select, textarea { font-family: inherit; }
   width: 16px; height: 16px; color: var(--fg-soft); pointer-events: none;
 }
 
-.header-actions { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+.header-actions { display: flex; align-items: center; gap: 6px; margin-left: auto; flex-shrink: 0; }
 @media (min-width: 1024px) { .header-actions { margin-left: 0; } }
 
 .icon-btn {

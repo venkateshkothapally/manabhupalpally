@@ -145,8 +145,6 @@ export function buildHeader(settings: Record<string, string>, navPages: PageData
             .map((p) => `<button class="nav-pill" data-nav="${esc(p.slug)}" onclick="portal.go('${esc(p.slug)}')">${esc(p.title.split(" &")[0].split(" to")[0])}</button>`)
             .join("")}
           <button class="nav-pill" data-nav="about" onclick="portal.go('about')">About</button>
-          <button class="nav-pill" data-nav="bookmarks" onclick="portal.go('bookmarks')">🔖</button>
-          <button class="nav-pill" data-nav="history" onclick="portal.go('history')">📜</button>
           <button class="nav-pill" data-nav="admin" onclick="portal.openAdmin()" style="color:var(--purple)">⚙ Admin</button>
         </div>
       </nav>
@@ -155,16 +153,6 @@ export function buildHeader(settings: Record<string, string>, navPages: PageData
         <input type="search" id="header-search" placeholder="Search jobs, exams, services..." oninput="portal.search(this.value)" />
       </div>
       <div class="header-actions">
-        <div class="dropdown">
-          <button class="icon-btn" onclick="portal.toggleDropdown('dd-font')" aria-label="Font size">${ICON.type}</button>
-          <div class="dropdown-menu" id="dd-font">
-            <div class="dropdown-label">Font Size</div>
-            <div class="dropdown-divider"></div>
-            <button class="dropdown-item" onclick="portal.setFontSize('small')">Small</button>
-            <button class="dropdown-item" onclick="portal.setFontSize('medium')">Medium</button>
-            <button class="dropdown-item" onclick="portal.setFontSize('large')">Large</button>
-          </div>
-        </div>
         <div class="dropdown">
           <button class="icon-btn" onclick="portal.toggleDropdown('dd-lang')" aria-label="Language">${ICON.globe}</button>
           <div class="dropdown-menu" id="dd-lang">
@@ -193,8 +181,6 @@ export function buildHeader(settings: Record<string, string>, navPages: PageData
             .map((p) => `<button class="mobile-nav-pill" data-mnav="${esc(p.slug)}" onclick="portal.go('${esc(p.slug)}')">${esc(p.title.split(" &")[0].split(" to")[0])}</button>`)
             .join("")}
           <button class="mobile-nav-pill" data-mnav="about" onclick="portal.go('about')">About</button>
-          <button class="mobile-nav-pill" data-mnav="bookmarks" onclick="portal.go('bookmarks')">🔖 Bookmarks</button>
-          <button class="mobile-nav-pill" data-mnav="history" onclick="portal.go('history')">📜 History</button>
           <button class="mobile-nav-pill" data-mnav="admin" onclick="portal.openAdmin()" style="color:var(--purple)">⚙ Admin</button>
         </div>
       </div>
@@ -307,6 +293,20 @@ export function buildHome(content: ContentData): string {
           <button type="submit">Subscribe</button>
         </form>
         <p class="subscribe-note">Free forever. No spam. Unsubscribe anytime.</p>
+      </div>
+    </section>
+
+    <section>
+      <div class="sec-head"><div class="sec-head-left"><div class="sec-head-icon acc-purple">📚</div><div><h2>Your Activity</h2><p>Quick access to your saved items and browsing history</p></div></div></div>
+      <div class="grid-cards grid-2">
+        <button class="cat-card" onclick="portal.go('bookmarks')">
+          <div class="cat-card-icon acc-amber">🔖</div>
+          <div class="cat-card-body"><h3>My Bookmarks</h3><p>Saved jobs, exams, and services</p><span class="cat-card-count">View bookmarks →</span></div>
+        </button>
+        <button class="cat-card" onclick="portal.go('history')">
+          <div class="cat-card-icon acc-cyan">📜</div>
+          <div class="cat-card-body"><h3>Browsing History</h3><p>Recently visited pages and cards</p><span class="cat-card-count">View history →</span></div>
+        </button>
       </div>
     </section>
   </div>`;
