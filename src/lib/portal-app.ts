@@ -20,7 +20,6 @@ import {
   buildHistory,
   buildQuickLinks,
   buildResources,
-  buildAuthScreen,
 } from "@/lib/portal-pages";
 import { ICON } from "@/lib/portal-icons";
 
@@ -837,53 +836,11 @@ function filterNewspapers(category: string, btn: HTMLElement): void {
   });
 }
 
-// ---------- Admin (with auth gate) ----------
+// ---------- Admin (direct access, auth removed — will add later) ----------
 async function openAdmin(): Promise<void> {
   state.adminMode = true;
   const root = $("#app-root") as HTMLElement;
-  // Check if already authed (cookie-based session)
-  // For simplicity, show login screen first time
-  if (!state.adminAuthed) {
-    showAuthScreen(root);
-    return;
-  }
   await loadAdmin(root);
-}
-
-function showAuthScreen(root: HTMLElement): void {
-  const settings = state.content?.settings || {};
-  root.innerHTML = buildAuthScreen(settings);
-  const form = document.getElementById("auth-form") as HTMLFormElement;
-  const errEl = document.getElementById("auth-error") as HTMLElement;
-  document.getElementById("auth-login-btn")!.addEventListener("click", async () => {
-    const username = (document.getElementById("auth-username") as HTMLInputElement).value;
-    const password = (document.getElementById("auth-password") as HTMLInputElement).value;
-    const remember = (document.getElementById("auth-remember") as HTMLInputElement).checked;
-    if (!username || !password) { errEl.textContent = "Enter username and password"; errEl.classList.add("show"); return; }
-    try {
-      const res = await fetch("/api/admin/auth", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username, password, remember }),
-      });
-      const data = await res.json();
-      if (res.ok) {
-        state.adminAuthed = true;
-        errEl.classList.remove("show");
-        await loadAdmin(root);
-      } else {
-        errEl.textContent = data.error || "Login failed";
-        errEl.classList.add("show");
-      }
-    } catch {
-      errEl.textContent = "Network error";
-      errEl.classList.add("show");
-    }
-  });
-  // Enter key submits
-  (document.getElementById("auth-password") as HTMLElement).addEventListener("keydown", (e) => {
-    if (e.key === "Enter") document.getElementById("auth-login-btn")!.click();
-  });
 }
 
 function closeAdmin(): void {
