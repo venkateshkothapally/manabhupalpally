@@ -118,6 +118,7 @@ function buildShell(): string {
           ${sideLink("pages", "Pages", AICON.pages)}
           ${sideLink("categories", "Categories", AICON.categories)}
           ${sideLink("cards", "Cards", AICON.cards)}
+          ${sideLink("articles", "Articles & News", `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8M15 18h-5M10 6h8v4h-8V6Z"/></svg>`)}
         </div>
         <div class="admin-sidebar-group">
           <div class="admin-sidebar-label">System</div>
@@ -166,6 +167,7 @@ function renderView(view: string): void {
   else if (view === "pages") renderPages(content);
   else if (view === "categories") renderCategories(content);
   else if (view === "cards") renderCards(content);
+  else if (view === "articles") renderArticles(content);
   else if (view === "settings") renderSettings(content);
   else if (view === "data") renderData(content);
 }
@@ -176,11 +178,12 @@ function renderDashboard(c: HTMLElement): void {
   const totalCats = pages.reduce((s, p) => s + p.categories.length, 0);
   const totalCards = pages.reduce((s, p) => s + p.categories.reduce((ss, cat) => ss + cat.cards.length, 0), 0);
   const totalLinks = totalCards; // every card has a link
+  const totalArticles = (aState.content?.articles || []).length;
   const stats = [
     ["📄".toString(), pages.filter((p) => !p.isHome).length, "Pages", "acc-primary"],
     ["📁", totalCats, "Categories", "acc-amber"],
     ["🗂️", totalCards, "Cards", "acc-emerald"],
-    ["🔗", totalLinks, "Links", "acc-purple"],
+    ["📰", totalArticles, "Articles", "acc-purple"],
   ];
   // recent cards (by createdAt desc)
   const allCards: { card: CardData; page: string; cat: string }[] = [];
@@ -471,6 +474,142 @@ function openCardDrawer(card: any): void {
   });
 }
 
+// ---------- ARTICLES ----------
+async function renderArticles(c: HTMLElement): Promise<void> {
+  const pages = aState.content?.pages || [];
+  c.innerHTML = `<div style="margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><h1 style="margin:0;font-size:22px;font-weight:800">Articles & News</h1><p style="margin:4px 0 0;font-size:13px;color:var(--fg-soft)">Publish articles, news, announcements with images & galleries</p></div><button class="btn btn-primary btn-sm" id="art-add">${AICON.plus} New Article</button></div>
+    <div class="adm-toolbar"><div class="adm-search"><span class="hs-icon">${ICON.search}</span><input id="art-search" placeholder="Search articles..." /></div><select class="adm-select" id="art-page-filter"><option value="">All Pages</option>${pages.map((p)=>`<option value="${p.slug}">${esc(p.title.split(" &")[0])}</option>`).join("")}</select><select class="adm-select" id="art-status-filter"><option value="">All Status</option><option value="published">Published</option><option value="draft">Draft</option><option value="scheduled">Scheduled</option><option value="archived">Archived</option></select></div>
+    <div id="art-table-wrap"><div class="note-box">Loading…</div></div>`;
+  $("#art-add")!.addEventListener("click", () => openArticleDrawer(null));
+  $("#art-search")!.addEventListener("input", (e) => { (aState as any).artSearch = (e.target as HTMLInputElement).value; loadArticlesTable(); });
+  $("#art-page-filter")!.addEventListener("change", (e) => { (aState as any).artPageFilter = (e.target as HTMLSelectElement).value; loadArticlesTable(); });
+  $("#art-status-filter")!.addEventListener("change", (e) => { (aState as any).artStatusFilter = (e.target as HTMLSelectElement).value; loadArticlesTable(); });
+  await loadArticlesTable();
+}
+
+async function loadArticlesTable(): Promise<void> {
+  const wrap = $("#art-table-wrap")!;
+  const params = new URLSearchParams();
+  const st = aState as any;
+  if (st.artPageFilter) params.set("pageSlug", st.artPageFilter);
+  if (st.artSearch) params.set("q", st.artSearch);
+  try {
+    let data = await api(`/api/admin/articles?${params}`);
+    let articles = data.articles;
+    if (st.artStatusFilter) articles = articles.filter((a: any) => a.status === st.artStatusFilter);
+    wrap.innerHTML = `<div class="adm-table-wrap"><table class="adm-table">
+      <thead><tr><th>Article</th><th>Page</th><th>Category</th><th>Images</th><th>Status</th><th>Date</th><th style="text-align:right">Actions</th></tr></thead>
+      <tbody>${articles.map((a: any) => {
+        const imgs = (() => { try { return JSON.parse(a.images || "[]"); } catch { return []; } })();
+        return `<tr>
+          <td><div class="cell-title">${a.featured ? "★ " : ""}${esc(a.title)}</div><div class="cell-sub">${esc((a.description || "").slice(0, 60))}${a.description && a.description.length > 60 ? "…" : ""}</div></td>
+          <td>${esc(a.pageSlug)}</td>
+          <td>${esc(a.category || "—")}</td>
+          <td>${a.featuredImage ? "1" : "0"}${imgs.length ? ` +${imgs.length}` : ""}</td>
+          <td><span class="pill ${a.status === "published" ? "pill-on" : a.status === "archived" ? "pill-archived" : "pill-off"}">${esc(a.status)}</span></td>
+          <td><div class="cell-sub">${new Date(a.publishDate).toLocaleDateString("en-IN")}</div></td>
+          <td><div class="adm-row-actions" style="justify-content:flex-end">
+            <button class="adm-row-btn" onclick="admin.editArticle('${a.id}')" title="Edit">${AICON.edit}</button>
+            <button class="adm-row-btn danger" onclick="admin.delArticle('${a.id}','${esc(a.title.slice(0, 30))}')" title="Delete">${AICON.trash}</button>
+          </div></td>
+        </tr>`;
+      }).join("") || `<tr><td colspan="7" style="text-align:center;padding:30px;color:var(--fg-soft)">No articles found. Click "New Article" to create one.</td></tr>`}</tbody>
+    </table></div>`;
+  } catch { wrap.innerHTML = `<div class="note-box">Failed to load articles</div>`; }
+}
+
+function openArticleDrawer(article: any): void {
+  const pages = aState.content?.pages || [];
+  const isEdit = !!article;
+  const imgs = article ? (() => { try { return JSON.parse(article.images || "[]"); } catch { return []; } })() : [];
+  openDrawer(isEdit ? "Edit Article" : "New Article", `
+    <form id="art-form">
+      <div class="adm-form-grid">
+        <div class="adm-field adm-form-full"><label>Title</label><input name="title" required value="${esc(article?.title || "")}" /></div>
+        <div class="adm-field"><label>Slug</label><input name="slug" value="${esc(article?.slug || "")}" placeholder="auto" /></div>
+        <div class="adm-field"><label>Page</label><select name="pageSlug">${pages.map((p)=>`<option value="${p.slug}" ${article?.pageSlug===p.slug?"selected":""}>${esc(p.title.split(" &")[0])}</option>`).join("")}</select></div>
+        <div class="adm-field"><label>Category</label><input name="category" value="${esc(article?.category || "")}" placeholder="e.g. Recruitment Update" /></div>
+        <div class="adm-field"><label>Status</label><select name="status"><option value="published" ${article?.status==="published"?"selected":""}>Published</option><option value="draft" ${article?.status==="draft"?"selected":""}>Draft</option><option value="scheduled" ${article?.status==="scheduled"?"selected":""}>Scheduled</option><option value="archived" ${article?.status==="archived"?"selected":""}>Archived</option></select></div>
+        <div class="adm-field"><label>Author</label><input name="author" value="${esc(article?.author || "Admin")}" /></div>
+        <div class="adm-field"><label>Publish Date</label><input name="publishDate" type="datetime-local" value="${article ? new Date(article.publishDate).toISOString().slice(0,16) : new Date().toISOString().slice(0,16)}" /></div>
+        <div class="adm-field"><label>Tags (pipe | separated)</label><input name="tags" value="${esc(article?.tags || "")}" /></div>
+        <div class="adm-field adm-form-full"><label>Description (summary)</label><textarea name="description">${esc(article?.description || "")}</textarea></div>
+        <div class="adm-field adm-form-full"><label>Content (Markdown — **bold**, line breaks)</label><textarea name="content" style="min-height:140px">${esc(article?.content || "")}</textarea></div>
+        <div class="adm-field"><label>Featured Image URL</label><input name="featuredImage" id="art-fi" value="${esc(article?.featuredImage || "")}" placeholder="https://..." /></div>
+        <div class="adm-field"><label>SEO Title</label><input name="seoTitle" value="${esc(article?.seoTitle || "")}" /></div>
+        <div class="adm-field adm-form-full"><label>SEO Description</label><textarea name="seoDescription">${esc(article?.seoDescription || "")}</textarea></div>
+        <div class="adm-check-row"><input type="checkbox" name="featured" ${article?.featured ? "checked" : ""} /><label>Featured article</label></div>
+      </div>
+      <div class="adm-field adm-form-full" style="margin-top:16px">
+        <label>Image Gallery</label>
+        <div class="adm-upload-row"><input type="file" id="art-upload" accept="image/*" multiple /><span class="adm-upload-status" id="art-upload-status"></span></div>
+        <div class="adm-img-list" id="art-img-list"></div>
+      </div>
+    </form>
+  `, async () => {
+    const form = $("#art-form") as HTMLFormElement;
+    const fd = new FormData(form);
+    const body: any = Object.fromEntries(fd.entries());
+    body.featured = !!fd.get("featured");
+    body.tags = (fd.get("tags") as string) || "";
+    // Collect gallery images from the DOM
+    const galleryImgs: { url: string; caption: string; alt: string }[] = [];
+    $all("#art-img-list .adm-img-row").forEach((row) => {
+      const url = (row.querySelector("[data-field=url]") as HTMLInputElement)?.value;
+      const caption = (row.querySelector("[data-field=caption]") as HTMLInputElement)?.value || "";
+      const alt = (row.querySelector("[data-field=alt]") as HTMLInputElement)?.value || "";
+      if (url) galleryImgs.push({ url, caption, alt });
+    });
+    body.images = galleryImgs;
+    try {
+      if (isEdit) await api(`/api/admin/articles?id=${article.id}`, { method: "PUT", body: JSON.stringify(body) });
+      else await api("/api/admin/articles", { method: "POST", body: JSON.stringify(body) });
+      toast("Article saved", "success"); closeDrawer(); await reloadContent(); await loadArticlesTable();
+    } catch (e: any) { toast(e.message, "error"); }
+  });
+  // Render existing gallery images
+  const imgList = $("#art-img-list")!;
+  imgs.forEach((img: any, i: number) => addImageRow(imgList, img));
+  // Upload handler
+  $("#art-upload")!.addEventListener("change", async (e) => {
+    const files = (e.target as HTMLInputElement).files;
+    if (!files?.length) return;
+    const status = $("#art-upload-status")!;
+    status.textContent = `Uploading ${files.length} image(s)...`;
+    for (const file of Array.from(files)) {
+      const fd = new FormData();
+      fd.append("file", file);
+      try {
+        const res = await fetch("/api/admin/upload", { method: "POST", body: fd });
+        const data = await res.json();
+        if (data.url) addImageRow(imgList, { url: data.url, caption: "", alt: file.name });
+      } catch { /* ignore */ }
+    }
+    status.textContent = "Upload complete";
+    setTimeout(() => (status.textContent = ""), 2000);
+    (e.target as HTMLInputElement).value = "";
+  });
+}
+
+function addImageRow(container: HTMLElement, img: { url: string; caption?: string; alt?: string }): void {
+  const row = el("div", { class: "adm-img-row" });
+  row.innerHTML = `<img src="${esc(img.url)}" alt="" /><input data-field="url" value="${esc(img.url)}" placeholder="Image URL" /><input data-field="caption" value="${esc(img.caption || "")}" placeholder="Caption" /><input data-field="alt" value="${esc(img.alt || "")}" placeholder="Alt text" /><button type="button" title="Remove">✕</button>`;
+  row.querySelector("button")!.addEventListener("click", () => row.remove());
+  container.appendChild(row);
+}
+
+async function editArticle(id: string): Promise<void> {
+  const data = await api("/api/admin/articles");
+  openArticleDrawer(data.articles.find((a: any) => a.id === id));
+}
+async function delArticle(id: string, title: string): Promise<void> {
+  if (!confirm(`Delete article "${title}"?`)) return;
+  try {
+    await api(`/api/admin/articles?id=${id}`, { method: "DELETE" });
+    await reloadContent(); toast("Article deleted", "success"); await loadArticlesTable();
+  } catch (e: any) { toast(e.message, "error"); }
+}
+
 // ---------- SETTINGS ----------
 async function renderSettings(c: HTMLElement): Promise<void> {
   const s = aState.content?.settings || {};
@@ -675,6 +814,6 @@ async function editCard(id: string): Promise<void> {
 export function setupAdminGlobal(): void {
   (window as any).admin = {
     go: renderView, closeDrawer, toggle, move, moveCard, del, duplicate, bulk,
-    editPage, editCategory, editCard,
+    editPage, editCategory, editCard, editArticle, delArticle,
   };
 }

@@ -93,7 +93,231 @@ function renderSection(section: string): void {
   // close mobile nav
   const mn = $("#mobile-nav");
   if (mn) mn.classList.remove("open");
+  // render articles for this page
+  setTimeout(() => renderArticlesForPage(section), 50);
   window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+// ---------- Tab switching (jobs) ----------
+function switchJobTab(catId: string): void {
+  if (!state.content) return;
+  const jobsPage = state.content.pages.find((p) => p.slug === "jobs");
+  if (!jobsPage) return;
+  const jobCats = jobsPage.categories.filter((c) => c.slug !== "latest-notifications" && c.slug !== "results-downloads");
+  const cat = jobCats.find((c) => c.id === catId);
+  if (!cat) return;
+  $all("[data-jobtab]").forEach((n) => n.classList.toggle("active", n.getAttribute("data-jobtab") === catId));
+  const idx = jobCats.indexOf(cat);
+  const c = document.getElementById("job-content");
+  if (c) c.innerHTML = buildCatBlockHTML(cat, ACCENTS[idx % ACCENTS.length]);
+}
+
+// ---------- Sidebar switching (education) ----------
+function switchEduTab(catId: string): void {
+  if (!state.content) return;
+  const eduPage = state.content.pages.find((p) => p.slug === "education");
+  if (!eduPage) return;
+  const cats = eduPage.categories.filter((c) => c.slug !== "emergency");
+  const cat = cats.find((c) => c.id === catId);
+  if (!cat) return;
+  $all("[data-eduside]").forEach((n) => n.classList.toggle("active", n.getAttribute("data-eduside") === catId));
+  const idx = cats.indexOf(cat);
+  const c = document.getElementById("edu-content");
+  if (c) c.innerHTML = buildCatBlockHTML(cat, ACCENTS[idx % ACCENTS.length]);
+}
+
+// ---------- Sidebar switching (govt-services) ----------
+function switchGovtTab(catId: string): void {
+  if (!state.content) return;
+  const govtPage = state.content.pages.find((p) => p.slug === "govt-services");
+  if (!govtPage) return;
+  const cats = govtPage.categories.filter((c) => c.slug !== "emergency");
+  const cat = cats.find((c) => c.id === catId);
+  if (!cat) return;
+  $all("[data-govtside]").forEach((n) => n.classList.toggle("active", n.getAttribute("data-govtside") === catId));
+  const idx = cats.indexOf(cat);
+  const c = document.getElementById("govt-content");
+  if (c) c.innerHTML = buildCatBlockHTML(cat, ACCENTS[idx % ACCENTS.length]);
+}
+
+const ACCENTS = ["acc-primary", "acc-amber", "acc-emerald", "acc-rose", "acc-purple", "acc-cyan", "acc-orange", "acc-teal"];
+
+// Generate category block HTML (for tab/sidebar switching)
+function buildCatBlockHTML(cat: any, accent: string): string {
+  return `<div class="cat-block" data-cat-id="${esc(cat.id)}">
+    <div class="cat-block-head">
+      <div class="cbh-icon ${accent}">${esc(cat.icon)}</div>
+      <div><h3>${esc(cat.title)}</h3><p>${cat.cards.length} resources available</p></div>
+    </div>
+    <div class="grid-cards grid-4">${cat.cards.map((c: any) => buildCardHTML(c)).join("")}</div>
+  </div>`;
+}
+
+// Generate a single card HTML (mirrors linkCard from portal-html)
+function buildCardHTML(card: any): string {
+  const summary = card.subtitle || card.description || "";
+  const external = card.link !== "#" && card.link.startsWith("http");
+  const tel = card.link.startsWith("tel:");
+  const isTool = card.link === "#" && !!card.action;
+  const arrow = external || tel ? ICON.external : ICON.chevron;
+  const badges: string[] = [];
+  if (card.isNew) badges.push(`<span class="badge" style="background:var(--success-soft);color:var(--success)">New</span>`);
+  if (card.featured) badges.push(`<span class="badge" style="background:var(--accent-soft);color:var(--accent)">Featured</span>`);
+  if (card.popular) badges.push(`<span class="badge" style="background:var(--purple-soft);color:var(--purple)">Popular</span>`);
+  if (card.verified) badges.push(`<span class="badge" style="background:var(--primary-soft);color:var(--primary)">✓ Verified</span>`);
+  if (card.badge) badges.push(`<span class="badge badge-cat">${esc(card.badge)}</span>`);
+  if (card.link === "#" && !isTool) {
+    return `<div class="card" title="Link coming soon"><div class="card-head"><h4>${esc(card.title)}</h4><span class="card-icon">${arrow}</span></div>${summary ? `<p class="card-summary">${esc(summary)}</p>` : ""}${badges.length ? `<div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:4px">${badges.join("")}</div>` : ""}<span class="badge badge-soon">Coming Soon</span></div>`;
+  }
+  if (isTool) {
+    return `<button class="card" onclick="portal.openTool('${esc(card.action)}','${esc(card.title)}','${esc(summary)}')" style="text-align:left;width:100%"><div class="card-head"><h4>${esc(card.title)}</h4><span class="card-icon">${ICON.chevron}</span></div>${summary ? `<p class="card-summary">${esc(summary)}</p>` : ""}${badges.length ? `<div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:4px">${badges.join("")}</div>` : ""}<span class="cat-card-count" style="margin-top:4px">Open tool →</span></button>`;
+  }
+  return `<a class="card" href="${esc(card.link)}"${external ? ' target="_blank" rel="noopener noreferrer"' : ""}><div class="card-head"><h4>${esc(card.title)}</h4><span class="card-icon">${arrow}</span></div>${summary ? `<p class="card-summary">${esc(summary)}</p>` : ""}${badges.length ? `<div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:4px">${badges.join("")}</div>` : ""}</a>`;
+}
+
+// ---------- Articles rendering ----------
+function renderArticlesForPage(pageSlug: string): void {
+  const mount = document.getElementById("articles-mount");
+  if (!mount || !state.content) return;
+  const articles = (state.content.articles || []).filter((a) => a.pageSlug === pageSlug);
+  if (articles.length === 0) { mount.innerHTML = ""; return; }
+  mount.innerHTML = `<section class="article-section">
+    <div class="sec-head"><div class="sec-head-left"><div class="sec-head-icon acc-purple">📰</div><div><h2>Latest Articles & Updates</h2><p>${articles.length} published article${articles.length !== 1 ? "s" : ""} on this page</p></div></div></div>
+    <div class="article-grid">
+      ${articles.map((a) => articleCardHTML(a)).join("")}
+    </div>
+  </section>`;
+}
+
+function articleCardHTML(a: any): string {
+  const date = new Date(a.publishDate).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+  const imgCount = a.images?.length || 0;
+  return `<div class="article-card ${a.featured ? "article-card-featured" : ""}" onclick="portal.openArticle('${esc(a.id)}')">
+    ${a.featured ? `<span class="featured-flag">★ Featured</span>` : ""}
+    ${imgCount > 1 ? `<span class="article-card-img-count">🖼️ ${imgCount}</span>` : ""}
+    ${a.featuredImage ? `<img class="article-card-img" src="${esc(a.featuredImage)}" alt="${esc(a.title)}" loading="lazy" />` : `<div class="article-card-img" style="display:flex;align-items:center;justify-content:center;font-size:40px">📄</div>`}
+    <div class="article-card-body">
+      ${a.category ? `<span class="article-card-cat">${esc(a.category)}</span>` : ""}
+      <h3 class="article-card-title">${esc(a.title)}</h3>
+      <p class="article-card-desc">${esc(a.description || "")}</p>
+      <div class="article-card-meta"><span>✍ ${esc(a.author)}</span><span>·</span><span>${date}</span>${imgCount > 1 ? `<span>·</span><span>🖼️ ${imgCount} images</span>` : ""}</div>
+    </div>
+  </div>`;
+}
+
+// ---------- Article detail view ----------
+function openArticle(id: string): void {
+  if (!state.content) return;
+  const a = state.content.articles.find((x) => x.id === id);
+  if (!a) return;
+  const main = $("#portal-main");
+  if (!main) return;
+  const date = new Date(a.publishDate).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
+  const allImages = [...(a.featuredImage ? [{ url: a.featuredImage, caption: a.title, alt: a.title }] : []), ...(a.images || [])];
+  const tags = a.tags || [];
+  // Convert simple markdown **bold** to HTML
+  const contentHTML = esc(a.content || "").replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/\n/g, "<br>");
+  main.innerHTML = `<section data-view="article">
+    <div class="article-detail">
+      <button class="article-detail-back" onclick="portal.go('${esc(a.pageSlug)}')">${ICON.chevron} Back to ${esc(a.pageSlug)}</button>
+      ${a.category ? `<span class="article-card-cat" style="margin-bottom:10px">${esc(a.category)}</span>` : ""}
+      <h1>${esc(a.title)}</h1>
+      <div class="article-detail-meta">
+        <span>✍ ${esc(a.author)}</span><span>·</span><span>📅 ${date}</span>
+        ${a.featured ? `<span class="pill pill-featured">Featured</span>` : ""}
+      </div>
+      ${a.featuredImage ? `<img class="article-detail-featured" src="${esc(a.featuredImage)}" alt="${esc(a.title)}" />` : ""}
+      <div class="article-detail-content">${contentHTML}</div>
+      ${tags.length ? `<div class="article-detail-tags">${tags.map((t) => `<span class="article-detail-tag">#${esc(t)}</span>`).join("")}</div>` : ""}
+      ${allImages.length > 1 ? buildGalleryHTML(allImages) : ""}
+    </div>
+  </section>`;
+  if (allImages.length > 1) initGallery(allImages);
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+// ---------- Gallery (carousel + lightbox) ----------
+function buildGalleryHTML(images: any[]): string {
+  return `<div class="gallery-head"><h3>📷 Image Gallery (${images.length})</h3>
+    <div class="gallery-controls">
+      <button class="gallery-ctrl-btn" id="gal-prev" title="Previous">${ICON.chevron.replace('m9 18 6-6-6-6', 'm15 18-6-6 6-6')}</button>
+      <button class="gallery-ctrl-btn" id="gal-next" title="Next">${ICON.chevron}</button>
+      <button class="gallery-ctrl-btn" id="gal-expand" title="Fullscreen">${ICON.external}</button>
+    </div>
+  </div>
+  <div class="gallery-carousel" id="gal-carousel">
+    <div class="gallery-track" id="gal-track">
+      ${images.map((img, i) => `<div class="gallery-slide"><img src="${esc(img.url)}" alt="${esc(img.alt || img.caption || "")}" data-idx="${i}" /><${img.caption ? `div class="gallery-caption">${esc(img.caption)}</div` : "div"}></div>`).join("")}
+    </div>
+  </div>
+  <div class="gallery-dots" id="gal-dots">${images.map((_, i) => `<div class="gallery-dot ${i === 0 ? "active" : ""}" data-idx="${i}"></div>`).join("")}</div>
+  <div class="gallery-thumbs" id="gal-thumbs">${images.map((img, i) => `<img class="gallery-thumb ${i === 0 ? "active" : ""}" src="${esc(img.url)}" data-idx="${i}" alt="${esc(img.alt || "")}" />`).join("")}</div>
+  <div class="lightbox" id="lightbox">
+    <button class="lightbox-close" onclick="portal.closeLightbox()">✕</button>
+    <span class="lightbox-counter" id="lb-counter"></span>
+    <button class="lightbox-nav lightbox-prev" onclick="portal.lightboxNav(-1)">${ICON.chevron.replace('m9 18 6-6-6-6', 'm15 18-6-6 6-6')}</button>
+    <img class="lightbox-img" id="lb-img" src="" alt="" />
+    <button class="lightbox-nav lightbox-next" onclick="portal.lightboxNav(1)">${ICON.chevron}</button>
+    <div class="lightbox-caption" id="lb-caption"></div>
+  </div>`;
+}
+
+let galleryIndex = 0;
+let galleryImages: any[] = [];
+
+function initGallery(images: any[]): void {
+  galleryImages = images;
+  galleryIndex = 0;
+  const track = document.getElementById("gal-track");
+  const prev = document.getElementById("gal-prev");
+  const next = document.getElementById("gal-next");
+  const expand = document.getElementById("gal-expand");
+  if (prev) prev.addEventListener("click", () => galleryGo(-1));
+  if (next) next.addEventListener("click", () => galleryGo(1));
+  if (expand) expand.addEventListener("click", () => openLightbox(galleryIndex));
+  document.querySelectorAll(".gallery-dot").forEach((d) => d.addEventListener("click", () => galleryGoTo(parseInt((d as HTMLElement).dataset.idx || "0", 10))));
+  document.querySelectorAll(".gallery-thumb").forEach((t) => t.addEventListener("click", () => galleryGoTo(parseInt((t as HTMLElement).dataset.idx || "0", 10))));
+  document.querySelectorAll(".gallery-slide img").forEach((img) => img.addEventListener("click", () => openLightbox(parseInt((img as HTMLElement).dataset.idx || "0", 10))));
+}
+
+function galleryGo(dir: number): void {
+  galleryIndex = (galleryIndex + dir + galleryImages.length) % galleryImages.length;
+  updateGallery();
+}
+function galleryGoTo(idx: number): void {
+  galleryIndex = idx;
+  updateGallery();
+}
+function updateGallery(): void {
+  const track = document.getElementById("gal-track");
+  if (track) track.style.transform = `translateX(-${galleryIndex * 100}%)`;
+  document.querySelectorAll(".gallery-dot").forEach((d, i) => d.classList.toggle("active", i === galleryIndex));
+  document.querySelectorAll(".gallery-thumb").forEach((t, i) => t.classList.toggle("active", i === galleryIndex));
+}
+
+function openLightbox(idx: number): void {
+  galleryIndex = idx;
+  const lb = document.getElementById("lightbox");
+  if (!lb) return;
+  lb.classList.add("open");
+  updateLightbox();
+}
+function closeLightbox(): void {
+  document.getElementById("lightbox")?.classList.remove("open");
+}
+function lightboxNav(dir: number): void {
+  galleryIndex = (galleryIndex + dir + galleryImages.length) % galleryImages.length;
+  updateLightbox();
+}
+function updateLightbox(): void {
+  const img = document.getElementById("lb-img") as HTMLImageElement | null;
+  const counter = document.getElementById("lb-counter");
+  const caption = document.getElementById("lb-caption");
+  const cur = galleryImages[galleryIndex];
+  if (img) img.src = cur.url;
+  if (img) img.alt = cur.alt || cur.caption || "";
+  if (counter) counter.textContent = `${galleryIndex + 1} / ${galleryImages.length}`;
+  if (caption) caption.textContent = cur.caption || "";
 }
 
 // ---------- Section switching ----------
@@ -445,6 +669,8 @@ export function setupPortalGlobal(): void {
   (window as any).portal = {
     go, search: doSearch, syncSearch, clearSearch, toggleTheme, setFontSize,
     toggleDropdown, toggleMobileNav, subscribe, openAdmin, openTool, closeModal,
+    switchJobTab, switchEduTab, switchGovtTab,
+    openArticle, closeLightbox, lightboxNav,
   };
 }
 

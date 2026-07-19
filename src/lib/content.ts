@@ -74,9 +74,38 @@ export interface PageData {
   categories: CategoryData[];
 }
 
+export interface ArticleImage {
+  url: string;
+  caption?: string;
+  alt?: string;
+}
+
+export interface ArticleData {
+  id: string;
+  slug: string;
+  title: string;
+  description: string | null;
+  content: string | null;
+  pageSlug: string;
+  category: string | null;
+  tags: string[];
+  featuredImage: string | null;
+  images: ArticleImage[];
+  status: string;
+  author: string;
+  publishDate: string;
+  seoTitle: string | null;
+  seoDescription: string | null;
+  featured: boolean;
+  order: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface ContentData {
   settings: Record<string, string>;
   pages: PageData[];
+  articles: ArticleData[];
 }
 
 // ---------- Default settings ----------
@@ -303,6 +332,89 @@ export async function seedIfEmpty(): Promise<void> {
     await addCategory(aiPage, cat.category.toLowerCase().replace(/[^a-z0-9]+/g, "-"), cat.category, null, null, "🤖",
       cat.tools.map((t) => ({ title: t, subtitle: `AI tool for ${cat.category}`, link: "#" })));
   }
+
+  // ---- Sample articles (news + announcements) ----
+  await db.article.create({
+    data: {
+      slug: "tspsc-group-1-notification-2025",
+      title: "TSPSC Group 1 Notification 2025 Released — Apply Now",
+      description: "Telangana State Public Service Commission has released the Group 1 recruitment notification for 2025. Check eligibility, important dates, and apply online.",
+      content: "The Telangana State Public Service Commission (TSPSC) has officially released the Group 1 recruitment notification for the year 2025. This notification invites applications for various Gazetted Officer posts including Deputy Collector, DSP, RDO, and others.\n\n**Important Dates:**\n- Application Start: 15th January 2025\n- Last Date to Apply: 10th February 2025\n- Prelims Exam: March 2025\n\n**Eligibility:** Candidates must hold a Bachelor's degree from a recognized university. Age limit: 18-44 years as on 01-07-2025.\n\n**How to Apply:** Visit the official TSPSC website to fill the online application form.",
+      pageSlug: "jobs",
+      category: "Recruitment Update",
+      tags: "TSPSC|Group 1|Telangana|Jobs",
+      featuredImage: "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?w=800&h=400&fit=crop",
+      images: JSON.stringify([
+        { url: "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?w=800&h=400&fit=crop", caption: "TSPSC Office Building", alt: "TSPSC office" },
+        { url: "https://images.unsplash.com/photo-1521791136064-7986c2920216?w=800&h=400&fit=crop", caption: "Application Process", alt: "Person filling form" },
+        { url: "https://images.unsplash.com/photo-1513475382585-d06e58bcb0e0?w=800&h=400&fit=crop", caption: "Exam Preparation", alt: "Students studying" },
+      ]),
+      status: "published",
+      author: "Venkat Insights Team",
+      featured: true,
+    },
+  });
+
+  await db.article.create({
+    data: {
+      slug: "ssc-cgl-2025-exam-schedule",
+      title: "SSC CGL 2025 Exam Schedule Announced — Check Tier 1 & 2 Dates",
+      description: "Staff Selection Commission has announced the complete exam schedule for CGL 2025. Tier 1 exam in June, Tier 2 in October.",
+      content: "The Staff Selection Commission (SSC) has released the official exam calendar for the Combined Graduate Level (CGL) Examination 2025.\n\n**Tier 1 Exam:** June 2025\n**Tier 2 Exam:** October 2025\n**Result Declaration:** December 2025\n\nCandidates are advised to start their preparation early and regularly check the official SSC website for updates.",
+      pageSlug: "jobs",
+      category: "Exam Update",
+      tags: "SSC|CGL|Central|Exam",
+      featuredImage: "https://images.unsplash.com/photo-1434030216411-0b793f4b4173?w=800&h=400&fit=crop",
+      images: JSON.stringify([
+        { url: "https://images.unsplash.com/photo-1434030216411-0b793f4b4173?w=800&h=400&fit=crop", caption: "Exam Hall", alt: "Examination hall" },
+        { url: "https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=800&h=400&fit=crop", caption: "Study Materials", alt: "Books and study materials" },
+      ]),
+      status: "published",
+      author: "Venkat Insights Team",
+      featured: false,
+    },
+  });
+
+  await db.article.create({
+    data: {
+      slug: "neet-ug-2025-counselling-guide",
+      title: "NEET UG 2025 Counselling — Complete Step-by-Step Guide",
+      description: "Everything you need to know about NEET UG 2025 counselling process — registration, choice filling, seat allotment, and document verification.",
+      content: "The NEET UG 2025 counselling process is conducted by the Medical Counselling Committee (MCC) for admission to MBBS and BDS courses across India.\n\n**Steps:**\n1. Registration on MCC website\n2. Choice filling and locking\n3. Seat allotment result\n4. Reporting to allotted college\n5. Document verification\n\n**Required Documents:** NEET scorecard, 10th & 12th marksheets, Aadhaar card, caste certificate (if applicable), passport photos.",
+      pageSlug: "education",
+      category: "Counselling Guide",
+      tags: "NEET|Medical|Counselling|Education",
+      featuredImage: "https://images.unsplash.com/photo-1532094349884-543bc11b234d?w=800&h=400&fit=crop",
+      images: JSON.stringify([
+        { url: "https://images.unsplash.com/photo-1532094349884-543bc11b234d?w=800&h=400&fit=crop", caption: "Medical College", alt: "Medical college building" },
+        { url: "https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=800&h=400&fit=crop", caption: "Medical Students", alt: "Medical students" },
+        { url: "https://images.unsplash.com/photo-1582750433449-648ed127bb54?w=800&h=400&fit=crop", caption: "Hospital", alt: "Hospital" },
+        { url: "https://images.unsplash.com/photo-1581595220892-b0739db3ba8c?w=800&h=400&fit=crop", caption: "Stethoscope", alt: "Stethoscope" },
+      ]),
+      status: "published",
+      author: "Education Desk",
+      featured: true,
+    },
+  });
+
+  await db.article.create({
+    data: {
+      slug: "aadhaar-update-deadline-2025",
+      title: "Aadhaar Free Update Deadline Extended — Update Documents Before March 2025",
+      description: "UIDAI has extended the free Aadhaar document update deadline. Update your proof of identity and address online for free before March 14, 2025.",
+      content: "The Unique Identification Authority of India (UIDAI) has extended the deadline for free Aadhaar document updates to March 14, 2025.\n\n**How to Update:**\n1. Visit myaadhaar.uidai.gov.in\n2. Login with Aadhaar number and OTP\n3. Upload new identity and address proofs\n4. Submit — no fee charged\n\nThis service is free only on the online portal. Visiting an Aadhaar centre will incur the standard ₹50 fee.",
+      pageSlug: "govt-services",
+      category: "Service Update",
+      tags: "Aadhaar|UIDAI|Update|Free",
+      featuredImage: "https://images.unsplash.com/photo-1554224155-6726b3ff858f?w=800&h=400&fit=crop",
+      images: JSON.stringify([
+        { url: "https://images.unsplash.com/photo-1554224155-6726b3ff858f?w=800&h=400&fit=crop", caption: "Document Update", alt: "Documents" },
+      ]),
+      status: "published",
+      author: "Govt Services Desk",
+      featured: false,
+    },
+  });
 }
 
 // ---------- Fetch full content tree ----------
@@ -383,7 +495,36 @@ export async function getContent(includeHidden = false): Promise<ContentData> {
       })),
     }));
 
-  return { settings, pages: pageData };
+  // Fetch articles (published only for public, all for admin)
+  const articleRows = await db.article.findMany({
+    where: includeHidden ? undefined : { status: "published" },
+    orderBy: [{ featured: "desc" }, { publishDate: "desc" }, { order: "asc" }],
+  });
+  const articles: ArticleData[] = articleRows.map((a) => ({
+    id: a.id,
+    slug: a.slug,
+    title: a.title,
+    description: a.description,
+    content: a.content,
+    pageSlug: a.pageSlug,
+    category: a.category,
+    tags: a.tags ? a.tags.split("|").filter(Boolean) : [],
+    featuredImage: a.featuredImage,
+    images: (() => {
+      try { return JSON.parse(a.images || "[]") as ArticleImage[]; } catch { return []; }
+    })(),
+    status: a.status,
+    author: a.author,
+    publishDate: a.publishDate.toISOString(),
+    seoTitle: a.seoTitle,
+    seoDescription: a.seoDescription,
+    featured: a.featured,
+    order: a.order,
+    createdAt: a.createdAt.toISOString(),
+    updatedAt: a.updatedAt.toISOString(),
+  }));
+
+  return { settings, pages: pageData, articles };
 }
 
 export async function getSettings(): Promise<Record<string, string>> {

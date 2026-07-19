@@ -87,6 +87,32 @@ model Setting {
   updatedAt DateTime @updatedAt
 }
 
+// ---------- Articles / News / Blog publishing ----------
+model Article {
+  id             String   @id @default(cuid())
+  slug           String   @unique
+  title          String
+  description    String?
+  content        String?  // Markdown / HTML body
+  pageSlug       String   @default("news") // which page it appears on
+  category       String?  // article category label
+  tags           String   @default("")
+  featuredImage  String?
+  images         String   @default("[]") // JSON array of {url, caption, alt}
+  status         String   @default("published") // draft | published | scheduled | archived
+  author         String   @default("Admin")
+  publishDate    DateTime @default(now())
+  seoTitle       String?
+  seoDescription String?
+  featured       Boolean  @default(false)
+  order          Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([pageSlug])
+  @@index([status])
+}
+
 model Subscriber {
   id        String   @id @default(cuid())
   email     String   @unique

@@ -285,59 +285,126 @@ export function buildHome(content: ContentData): string {
   </div>`;
 }
 
-// ---------- Generic page view (jobs, education, govt, news, tools, ai-tools) ----------
+// ---------- Page hero (shared) ----------
+function pageHero(page: PageData): string {
+  return `<div class="page-hero">
+    <div class="page-hero-glow"></div>
+    <div class="page-hero-inner">
+      <div class="page-hero-icon">${esc(page.icon)}</div>
+      <div>
+        <h1>${esc(page.title)}</h1>
+        <p>${esc(page.description || "")}</p>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ---------- Generic page view — dispatches to page-specific builders ----------
 export function buildPageView(page: PageData): string {
-  // Special-case the govt-services emergency section
+  if (page.slug === "jobs") return buildJobsPage(page);
+  if (page.slug === "education") return buildSidebarPage(page, "Categories", "edu");
+  if (page.slug === "govt-services") return buildSidebarPage(page, "Services", "govt");
+  if (page.slug === "news") return buildSimplePage(page, "news");
+  if (page.slug === "tools") return buildSimplePage(page, "tools");
+  if (page.slug === "ai-tools") return buildSimplePage(page, "ai-tools");
+  // Default fallback: flat sections
+  return buildSimplePage(page, "default");
+}
+
+// ---------- JOBS page: tabs + latest notifications + results ----------
+function buildJobsPage(page: PageData): string {
+  const notifCat = page.categories.find((c) => c.slug === "latest-notifications");
+  const resultsCat = page.categories.find((c) => c.slug === "results-downloads");
+  const jobCats = page.categories.filter((c) => c.slug !== "latest-notifications" && c.slug !== "results-downloads");
+  const firstCat = jobCats[0];
+
+  return `<div class="section-spacing">
+    ${pageHero(page)}
+
+    ${notifCat ? `<section>
+      <h3 style="margin:0 0 12px;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--fg)"><span style="width:8px;height:8px;border-radius:999px;background:var(--accent);animation:pulse 1.5s ease infinite"></span>Latest Notifications</h3>
+      <div class="grid-cards grid-6">${notifCat.cards.map((c) => linkCard(c)).join("")}</div>
+    </section>` : ""}
+
+    ${jobCats.length ? `<section>
+      <div class="tab-bar" id="job-tabs">
+        ${jobCats.map((cat, i) => `<button class="tab-chip ${i === 0 ? "active" : ""}" data-jobtab="${esc(cat.id)}" onclick="portal.switchJobTab('${esc(cat.id)}')"><span class="tc-icon">${esc(cat.icon)}</span>${esc(cat.title)}</button>`).join("")}
+      </div>
+      <div id="job-content">${firstCat ? catBlock(firstCat, ACCENTS[0]) : ""}</div>
+    </section>` : ""}
+
+    ${resultsCat ? `<section>
+      <div class="sec-head"><div class="sec-head-left"><div class="sec-head-icon">${esc(resultsCat.icon)}</div><div><h2>${esc(resultsCat.title)}</h2><p>${esc(resultsCat.subtitle || "")}</p></div></div></div>
+      <div class="grid-cards grid-6">${resultsCat.cards.map((c) => linkCard(c)).join("")}</div>
+    </section>` : ""}
+
+    ${buildArticlesSection(page.slug)}
+  </div>`;
+}
+
+// ---------- SIDEBAR page (education, govt-services) ----------
+function buildSidebarPage(page: PageData, sidebarLabel: string, prefix: string): string {
   const emergencyCat = page.categories.find((c) => c.slug === "emergency");
   const normalCats = page.categories.filter((c) => c.slug !== "emergency");
+  const firstCat = normalCats[0];
+  const switchFn = prefix === "edu" ? "portal.switchEduTab" : "portal.switchGovtTab";
 
-  const sections = normalCats.map((cat, i) => {
-    // News-style rendering for news page
-    if (page.slug === "news") {
-      return newsSection(cat, ACCENTS[i % ACCENTS.length]);
-    }
-    // AI tools rendering
-    if (page.slug === "ai-tools") {
-      return aiCatCard(cat, ACCENTS[i % ACCENTS.length]);
-    }
-    // Tools rendering
-    if (page.slug === "tools") {
-      return toolGroup(cat, ACCENTS[i % ACCENTS.length]);
-    }
-    // Default: category section with grid
+  return `<div class="section-spacing">
+    ${pageHero(page)}
+
+    <section class="sidebar-layout">
+      <div class="sidebar">
+        <div class="sidebar-card">
+          <div class="sidebar-label">${esc(sidebarLabel)}</div>
+          <div class="sidebar-list" id="${prefix}-sidebar">
+            ${normalCats.map((cat, i) => `<button class="sidebar-item ${i === 0 ? "active" : ""}" data-${prefix}side="${esc(cat.id)}" onclick="${switchFn}('${esc(cat.id)}')"><span class="si-icon">${esc(cat.icon)}</span>${esc(cat.title)}</button>`).join("")}
+          </div>
+        </div>
+      </div>
+      <div id="${prefix}-content">${firstCat ? catBlock(firstCat, ACCENTS[0]) : ""}</div>
+    </section>
+
+    ${emergencyCat ? `<section class="emergency-section">
+      <div class="emergency-head">
+        <div class="eh-icon">${esc(emergencyCat.icon)}</div>
+        <div><h3>Emergency Helpline Numbers</h3><p>Tap to call directly from your phone</p></div>
+      </div>
+      <div class="emergency-grid">
+        ${emergencyCat.cards.map((c) => {
+          const num = c.subtitle?.replace("Helpline: ", "") || c.description?.replace("Helpline: ", "") || "";
+          return `<a class="emergency-card" href="${esc(c.link)}"><span class="emergency-num">${esc(num)}</span><span class="emergency-label">${esc(c.title)}</span></a>`;
+        }).join("")}
+      </div>
+    </section>` : ""}
+
+    ${buildArticlesSection(page.slug)}
+  </div>`;
+}
+
+// ---------- SIMPLE page (news, tools, ai-tools, default) ----------
+function buildSimplePage(page: PageData, kind: string): string {
+  const sections = page.categories.map((cat, i) => {
+    const accent = ACCENTS[i % ACCENTS.length];
+    if (kind === "news") return newsSection(cat, accent);
+    if (kind === "tools") return toolGroup(cat, accent);
+    if (kind === "ai-tools") return aiCatCard(cat, accent);
     return `<section>
-      <div class="sec-head"><div class="sec-head-left"><div class="sec-head-icon ${ACCENTS[i % ACCENTS.length]}">${esc(cat.icon)}</div><div><h2>${esc(cat.title)}</h2><p>${esc(cat.subtitle || cat.description || "")}</p></div></div></div>
+      <div class="sec-head"><div class="sec-head-left"><div class="sec-head-icon ${accent}">${esc(cat.icon)}</div><div><h2>${esc(cat.title)}</h2><p>${esc(cat.subtitle || cat.description || "")}</p></div></div></div>
       <div class="grid-cards grid-4">${cat.cards.map((c) => linkCard(c)).join("")}</div>
     </section>`;
   }).join("");
 
-  const emergencySection = emergencyCat ? `<section class="emergency-section">
-    <div class="emergency-head">
-      <div class="eh-icon">${esc(emergencyCat.icon)}</div>
-      <div><h3>Emergency Helpline Numbers</h3><p>Tap to call directly from your phone</p></div>
-    </div>
-    <div class="emergency-grid">
-      ${emergencyCat.cards.map((c) => {
-        const num = c.subtitle?.replace("Helpline: ", "") || c.description?.replace("Helpline: ", "") || "";
-        return `<a class="emergency-card" href="${esc(c.link)}"><span class="emergency-num">${esc(num)}</span><span class="emergency-label">${esc(c.title)}</span></a>`;
-      }).join("")}
-    </div>
-  </section>` : "";
-
   return `<div class="section-spacing">
-    <div class="page-hero">
-      <div class="page-hero-glow"></div>
-      <div class="page-hero-inner">
-        <div class="page-hero-icon">${esc(page.icon)}</div>
-        <div>
-          <h1>${esc(page.title)}</h1>
-          <p>${esc(page.description || "")}</p>
-        </div>
-      </div>
-    </div>
-    ${sections}
-    ${emergencySection}
+    ${pageHero(page)}
+    ${kind === "ai-tools" ? `<div class="grid-cards grid-3">${sections}</div>` : sections}
+    ${buildArticlesSection(page.slug)}
   </div>`;
+}
+
+// ---------- Articles section (rendered on every page if articles exist) ----------
+function buildArticlesSection(pageSlug: string): string {
+  // Placeholder — populated by portal-app.ts after content load (articles are separate)
+  return `<div id="articles-mount" data-page="${esc(pageSlug)}"></div>`;
 }
 
 function newsSection(cat: CategoryData, accent: string): string {
