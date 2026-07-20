@@ -1,22 +1,37 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { seedIfEmpty, getSettings } from "@/lib/content";
-import crypto from "crypto";
+import { createHash, randomBytes } from "crypto";
+
+// Synchronous SHA-256 hash using Node.js built-in crypto
+function hashPassword(pwd: string): string {
+  // Simple synchronous hash — for production use bcrypt
+  return createHash("sha256").update(pwd + "|venkat-insights-salt").digest("hex");
+}
+
+function generateToken(): string {
+  return randomBytes(32).toString("hex");
+}
 
 // GET /api/admin/auth — check if admin user exists, create default if not
 export async function GET() {
-  await seedIfEmpty();
-  const count = await db.adminUser.count();
-  if (count === 0) {
-    const settings = await getSettings();
-    await db.adminUser.create({
-      data: {
-        username: settings.adminUsername || "admin",
-        passwordHash: hashPassword(settings.adminPassword || "admin123"),
-      },
-    });
+  try {
+    await seedIfEmpty();
+    const count = await db.adminUser.count();
+    if (count === 0) {
+      const settings = await getSettings();
+      await db.adminUser.create({
+        data: {
+          username: settings.adminUsername || "admin",
+          passwordHash: hashPassword(settings.adminPassword || "admin123"),
+        },
+      });
+    }
+    return NextResponse.json({ hasAdmin: true });
+  } catch (error) {
+    console.error("Auth GET error:", error);
+    return NextResponse.json({ error: "Auth service error" }, { status: 500 });
   }
-  return NextResponse.json({ hasAdmin: true });
 }
 
 // POST /api/admin/auth — login
@@ -39,25 +54,26 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ error: "Invalid credentials" }, { status: 401 });
       }
     } else {
-      if (admin.passwordHash !== hashPassword(password)) {
+      const inputHash = hashPassword(password);
+      if (admin.passwordHash !== inputHash) {
         return NextResponse.json({ error: "Invalid credentials" }, { status: 401 });
       }
     }
     // Generate a session token
-    const token = crypto.randomBytes(32).toString("hex");
-    const expiry = remember ? 30 * 24 * 60 * 60 * 1000 : 24 * 60 * 60 * 1000; // 30 days or 1 day
+    const token = generateToken();
+    const expiry = remember ? 30 * 24 * 60 * 60 : 24 * 60 * 60; // 30 days or 1 day (in seconds)
     const response = NextResponse.json({ success: true, username: admin.username, token });
     response.cookies.set("admin_session", token, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
       sameSite: "lax",
-      maxAge: expiry / 1000,
+      maxAge: expiry,
       path: "/",
     });
     return response;
   } catch (error) {
-    console.error("Auth error:", error);
-    return NextResponse.json({ error: "Login failed" }, { status: 500 });
+    console.error("Auth POST error:", error);
+    return NextResponse.json({ error: "Login failed. Please try again." }, { status: 500 });
   }
 }
 
@@ -77,16 +93,15 @@ export async function PUT(request: NextRequest) {
     }
     const admin = await db.adminUser.findFirst();
     if (!admin) return NextResponse.json({ error: "No admin user" }, { status: 404 });
-    if (admin.passwordHash !== hashPassword(currentPassword)) {
+    const currentHash = hashPassword(currentPassword);
+    if (admin.passwordHash !== currentHash) {
       return NextResponse.json({ error: "Current password incorrect" }, { status: 401 });
     }
-    await db.adminUser.update({ where: { id: admin.id }, data: { passwordHash: hashPassword(newPassword) } });
+    const newHash = hashPassword(newPassword);
+    await db.adminUser.update({ where: { id: admin.id }, data: { passwordHash: newHash } });
     return NextResponse.json({ success: true });
   } catch (error) {
+    console.error("Password change error:", error);
     return NextResponse.json({ error: "Failed to change password" }, { status: 500 });
   }
-}
-
-function hashPassword(pwd: string): string {
-  return crypto.createHash("sha256").update(pwd).digest("hex");
 }

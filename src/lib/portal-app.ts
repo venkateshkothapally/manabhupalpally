@@ -969,7 +969,9 @@ function clearInPageSearch(): void {
 async function openAdmin(): Promise<void> {
   state.adminMode = true;
   const root = $("#app-root") as HTMLElement;
-  // Check if already authenticated by testing admin API
+  // Show loading state
+  root.innerHTML = `<div style="display:flex;align-items:center;justify-content:center;min-height:100vh;color:var(--fg-soft);gap:12px"><span style="font-size:24px">⚙️</span> Loading admin panel...</div>`;
+  // Check if already authenticated by testing a protected admin API
   try {
     const test = await fetch("/api/admin/pages");
     if (test.ok) {
@@ -977,7 +979,7 @@ async function openAdmin(): Promise<void> {
       await loadAdmin(root);
       return;
     }
-  } catch { /* not authed, show login */ }
+  } catch { /* server might be down — show login which will retry */ }
   // Show login screen
   if (!state.adminAuthed) {
     showAdminLogin(root);
@@ -1014,7 +1016,12 @@ function showAdminLogin(root: HTMLElement): void {
     const password = (document.getElementById("auth-password") as HTMLInputElement).value;
     const remember = (document.getElementById("auth-remember") as HTMLInputElement).checked;
     const errEl = document.getElementById("auth-error") as HTMLElement;
+    const btn = document.getElementById("auth-login-btn") as HTMLButtonElement;
     if (!username || !password) { errEl.textContent = "Enter username and password"; errEl.classList.add("show"); return; }
+    // Show loading state on button
+    btn.textContent = "Logging in...";
+    btn.disabled = true;
+    errEl.classList.remove("show");
     try {
       const res = await fetch("/api/admin/auth", {
         method: "POST",
@@ -1024,15 +1031,24 @@ function showAdminLogin(root: HTMLElement): void {
       const data = await res.json();
       if (res.ok) {
         state.adminAuthed = true;
-        errEl.classList.remove("show");
+        btn.textContent = "✓ Success! Loading...";
         await loadAdmin(root);
       } else {
-        errEl.textContent = data.error || "Login failed";
+        btn.textContent = "🔐 Login to Admin Panel";
+        btn.disabled = false;
+        errEl.textContent = data.error || "Login failed. Check your credentials.";
         errEl.classList.add("show");
       }
-    } catch {
-      errEl.textContent = "Network error";
+    } catch (e) {
+      btn.textContent = "🔐 Login to Admin Panel";
+      btn.disabled = false;
+      errEl.textContent = "Network error — server may be starting up. Retrying in 3s...";
       errEl.classList.add("show");
+      // Auto-retry after 3 seconds
+      setTimeout(() => {
+        errEl.classList.remove("show");
+        btn.click();
+      }, 3000);
     }
   });
   (document.getElementById("auth-password") as HTMLElement).addEventListener("keydown", (e) => {
