@@ -130,6 +130,19 @@ model LatestUpdate {
   @@index([pageSlug])
 }
 
+// ---------- Advertisements ----------
+model Advertisement {
+  id        String   @id @default(cuid())
+  title     String
+  imageUrl  String?
+  link      String   @default("#")
+  position  String   @default("sidebar") // sidebar | header | footer | inline
+  active    Boolean  @default(true)
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
 // ---------- Social Media Links ----------
 model SocialLink {
   id        String   @id @default(cuid())

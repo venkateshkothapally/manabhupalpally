@@ -733,9 +733,61 @@ export async function initPortal(root: HTMLElement): Promise<void> {
   renderPublic();
   // Floating datetime
   initFloatingDatetime();
+  // AI Chatbot widget
+  initChatbot();
   // global listeners
   document.addEventListener("click", (e) => { if (!(e.target as HTMLElement).closest(".dropdown")) closeDropdowns(); });
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeModal(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeModal(); closeChatbot(); } });
+}
+
+// ---------- AI Chatbot ----------
+function initChatbot(): void {
+  const fab = document.createElement("button");
+  fab.className = "chatbot-fab";
+  fab.innerHTML = "🤖";
+  fab.title = "Ask AI Assistant";
+  fab.addEventListener("click", toggleChatbot);
+  document.body.appendChild(fab);
+  const panel = document.createElement("div");
+  panel.className = "chatbot-panel";
+  panel.id = "chatbot-panel";
+  panel.innerHTML = `<div class="chatbot-head"><div><h4>🤖 Venkat AI Assistant</h4><p>Ask about jobs, exams, services</p></div><button class="chatbot-close" onclick="portal.closeChatbot()">✕</button></div>
+    <div class="chatbot-messages" id="chatbot-messages"><div class="chatbot-msg bot">👋 Hi! I'm your AI assistant. Ask me about government jobs, entrance exams, or government services. How can I help you?</div></div>
+    <div class="chatbot-input"><input type="text" id="chatbot-input" placeholder="Type your question..." onkeydown="if(event.key==='Enter')portal.sendChat()" maxlength="500" /><button onclick="portal.sendChat()">➤</button></div>`;
+  document.body.appendChild(panel);
+}
+function toggleChatbot(): void {
+  const panel = document.getElementById("chatbot-panel");
+  if (panel) panel.classList.toggle("open");
+  const input = document.getElementById("chatbot-input") as HTMLInputElement | null;
+  if (input && panel?.classList.contains("open")) input.focus();
+}
+function closeChatbot(): void {
+  document.getElementById("chatbot-panel")?.classList.remove("open");
+}
+async function sendChat(): Promise<void> {
+  const input = document.getElementById("chatbot-input") as HTMLInputElement | null;
+  if (!input || !input.value.trim()) return;
+  const msg = input.value.trim();
+  input.value = "";
+  const msgs = document.getElementById("chatbot-messages")!;
+  msgs.insertAdjacentHTML("beforeend", `<div class="chatbot-msg user">${esc(msg)}</div>`);
+  msgs.insertAdjacentHTML("beforeend", `<div class="chatbot-typing" id="chatbot-typing">🤖 typing...</div>`);
+  msgs.scrollTop = msgs.scrollHeight;
+  try {
+    const res = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message: msg }) });
+    const data = await res.json();
+    document.getElementById("chatbot-typing")?.remove();
+    if (res.ok) {
+      msgs.insertAdjacentHTML("beforeend", `<div class="chatbot-msg bot">${esc(data.reply)}</div>`);
+    } else {
+      msgs.insertAdjacentHTML("beforeend", `<div class="chatbot-msg bot">Sorry, I couldn't process that. Please try again.</div>`);
+    }
+  } catch {
+    document.getElementById("chatbot-typing")?.remove();
+    msgs.insertAdjacentHTML("beforeend", `<div class="chatbot-msg bot">Network error. Please check your connection.</div>`);
+  }
+  msgs.scrollTop = msgs.scrollHeight;
 }
 
 // ---------- Floating Date & Time ----------
@@ -913,11 +965,79 @@ function clearInPageSearch(): void {
   inPageSearch("");
 }
 
-// ---------- Admin (direct access, auth removed — will add later) ----------
+// ---------- Admin (with login) ----------
 async function openAdmin(): Promise<void> {
   state.adminMode = true;
   const root = $("#app-root") as HTMLElement;
+  // Check if already authenticated by testing admin API
+  try {
+    const test = await fetch("/api/admin/pages");
+    if (test.ok) {
+      state.adminAuthed = true;
+      await loadAdmin(root);
+      return;
+    }
+  } catch { /* not authed, show login */ }
+  // Show login screen
+  if (!state.adminAuthed) {
+    showAdminLogin(root);
+    return;
+  }
   await loadAdmin(root);
+}
+
+function showAdminLogin(root: HTMLElement): void {
+  const settings = state.content?.settings || {};
+  root.innerHTML = `<div class="auth-overlay" id="auth-overlay">
+    <div class="auth-card">
+      <div class="auth-head">
+        <div class="logo-mark">${esc(settings.logoLetter || "V")}</div>
+        <h2>${esc(settings.siteName || "Venkat Insights")}</h2>
+        <p>Admin Control Panel Login</p>
+      </div>
+      <div class="auth-body">
+        <div class="auth-error" id="auth-error"></div>
+        <form id="auth-form" onsubmit="return false">
+          <div class="adm-field" style="margin-bottom:14px"><label>Username</label><input class="field-input" name="username" id="auth-username" required style="height:42px" placeholder="admin" /></div>
+          <div class="adm-field" style="margin-bottom:14px"><label>Password</label><input class="field-input" name="password" id="auth-password" type="password" required style="height:42px" placeholder="••••••••" /></div>
+          <div class="adm-check-row" style="margin-bottom:16px"><input type="checkbox" name="remember" id="auth-remember" checked /><label>Remember me</label></div>
+          <button class="btn btn-primary btn-block" id="auth-login-btn" style="height:42px">🔐 Login to Admin Panel</button>
+        </form>
+        <div class="auth-hint">Default: <strong>admin</strong> / <strong>admin123</strong></div>
+        <div style="text-align:center;margin-top:12px"><button onclick="portal.closeAdmin()" style="font-size:13px;color:var(--fg-soft);text-decoration:underline">← Back to website</button></div>
+      </div>
+      <div class="auth-foot">Secure admin access · Session: 24 hours</div>
+    </div>
+  </div>`;
+  document.getElementById("auth-login-btn")!.addEventListener("click", async () => {
+    const username = (document.getElementById("auth-username") as HTMLInputElement).value;
+    const password = (document.getElementById("auth-password") as HTMLInputElement).value;
+    const remember = (document.getElementById("auth-remember") as HTMLInputElement).checked;
+    const errEl = document.getElementById("auth-error") as HTMLElement;
+    if (!username || !password) { errEl.textContent = "Enter username and password"; errEl.classList.add("show"); return; }
+    try {
+      const res = await fetch("/api/admin/auth", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, password, remember }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        state.adminAuthed = true;
+        errEl.classList.remove("show");
+        await loadAdmin(root);
+      } else {
+        errEl.textContent = data.error || "Login failed";
+        errEl.classList.add("show");
+      }
+    } catch {
+      errEl.textContent = "Network error";
+      errEl.classList.add("show");
+    }
+  });
+  (document.getElementById("auth-password") as HTMLElement).addEventListener("keydown", (e) => {
+    if (e.key === "Enter") document.getElementById("auth-login-btn")!.click();
+  });
 }
 
 function closeAdmin(): void {
@@ -943,6 +1063,7 @@ export function setupPortalGlobal(): void {
     filterHistory, clearHistory,
     filterNewspapers,
     inPageSearch, clearInPageSearch,
+    toggleChatbot, closeChatbot, sendChat,
   };
 }
 

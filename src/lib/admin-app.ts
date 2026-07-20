@@ -130,8 +130,15 @@ function buildShell(): string {
           ${sideLink("about-settings", "About & Support", `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>`)}
         </div>
         <div class="admin-sidebar-group">
+          <div class="admin-sidebar-label">Engagement</div>
+          ${sideLink("ads", "Advertisements", `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><path d="M6 9h6v2H6zM6 13h4v2H6z"/></svg>`)}
+          ${sideLink("analytics", "Analytics", `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>`)}
+          ${sideLink("newsletter", "Newsletter", `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 8.5V20a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8.5"/><path d="m22 8.5-10 7L2 8.5"/><path d="M2 8.5 10 2h4l8 6.5"/></svg>`)}
+        </div>
+        <div class="admin-sidebar-group">
           <div class="admin-sidebar-label">System</div>
           ${sideLink("settings", "Website Settings", AICON.settings)}
+          ${sideLink("maintenance", "Maintenance Mode", `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>`)}
           ${sideLink("data", "Import / Export", AICON.data)}
         </div>
         <div class="admin-sidebar-group">
@@ -186,6 +193,10 @@ function renderView(view: string): void {
   else if (view === "newspapers") renderNewspapers(content);
   else if (view === "legal") renderLegal(content);
   else if (view === "about-settings") renderAboutSettings(content);
+  else if (view === "ads") renderAds(content);
+  else if (view === "analytics") renderAnalytics(content);
+  else if (view === "newsletter") renderNewsletter(content);
+  else if (view === "maintenance") renderMaintenance(content);
   else if (view === "settings") renderSettings(content);
   else if (view === "data") renderData(content);
 }
@@ -834,6 +845,92 @@ async function renderAboutSettings(c: HTMLElement): Promise<void> {
   setupUpload("qr-upload", "about-qr", "qr-upload-status");
 }
 
+// ---------- ADVERTISEMENTS ----------
+async function renderAds(c: HTMLElement): Promise<void> {
+  c.innerHTML = `<div style="margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><h1 style="margin:0;font-size:22px;font-weight:800">Advertisements</h1><p style="margin:4px 0 0;font-size:13px;color:var(--fg-soft)">Manage ad banners shown on the site</p></div><button class="btn btn-primary btn-sm" id="ad-add">${AICON.plus} Add Ad</button></div><div id="ad-wrap"><div class="note-box">Loading…</div></div>`;
+  $("#ad-add")!.addEventListener("click", () => openAdDrawer(null));
+  await loadAdsTable();
+}
+async function loadAdsTable(): Promise<void> {
+  const wrap = $("#ad-wrap")!;
+  try {
+    const data = await api("/api/admin/ads");
+    wrap.innerHTML = `<div class="adm-table-wrap"><table class="adm-table"><thead><tr><th>Title</th><th>Image</th><th>Position</th><th>Active</th><th style="text-align:right">Actions</th></tr></thead><tbody>${data.ads.map((a: any) => `<tr><td><div class="cell-title">${esc(a.title)}</div></td><td>${a.imageUrl ? `<img src="${esc(a.imageUrl)}" style="width:60px;height:30px;object-fit:cover;border-radius:4px" />` : "—"}</td><td>${esc(a.position)}</td><td><span class="adm-toggle ${a.active ? "on" : ""}" onclick="admin.toggleAd('${a.id}',${!a.active})"></span></td><td><div class="adm-row-actions" style="justify-content:flex-end"><button class="adm-row-btn" onclick="admin.editAd('${a.id}')" title="Edit">${AICON.edit}</button><button class="adm-row-btn danger" onclick="admin.delAd('${a.id}','${esc(a.title.slice(0,20))}')" title="Delete">${AICON.trash}</button></div></td></tr>`).join("") || `<tr><td colspan="5" style="text-align:center;padding:30px;color:var(--fg-soft)">No ads yet</td></tr>`}</tbody></table></div>`;
+  } catch { wrap.innerHTML = `<div class="note-box">Failed to load</div>`; }
+}
+function openAdDrawer(ad: any): void {
+  const isEdit = !!ad;
+  openDrawer(isEdit ? "Edit Ad" : "Add Ad", `<form id="ad-form" class="adm-form-grid">
+    <div class="adm-field adm-form-full"><label>Title</label><input name="title" required value="${esc(ad?.title || "")}" /></div>
+    <div class="adm-field"><label>Position</label><select name="position"><option value="sidebar" ${ad?.position==="sidebar"?"selected":""}>Sidebar</option><option value="header" ${ad?.position==="header"?"selected":""}>Header</option><option value="footer" ${ad?.position==="footer"?"selected":""}>Footer</option><option value="inline" ${ad?.position==="inline"?"selected":""}>Inline</option></select></div>
+    <div class="adm-field"><label>Image URL</label><input name="imageUrl" id="ad-img-url" value="${esc(ad?.imageUrl || "")}" placeholder="Upload or paste URL" /></div>
+    <div class="adm-field adm-form-full"><label>Upload Image</label><div class="adm-upload-row"><input type="file" id="ad-upload" accept="image/*" /><span class="adm-upload-status" id="ad-upload-status"></span></div></div>
+    <div class="adm-field adm-form-full"><label>Link URL</label><input name="link" value="${esc(ad?.link || "#")}" /></div>
+    <div class="adm-check-row"><input type="checkbox" name="active" ${ad?.active !== false ? "checked" : ""} /><label>Active</label></div>
+  </form>`, async () => {
+    const fd = new FormData($("#ad-form") as HTMLFormElement);
+    const body: any = Object.fromEntries(fd.entries()); body.active = !!fd.get("active");
+    try { if (isEdit) await api(`/api/admin/ads?id=${ad.id}`, { method: "PUT", body: JSON.stringify(body) }); else await api("/api/admin/ads", { method: "POST", body: JSON.stringify(body) }); toast("Saved", "success"); closeDrawer(); await loadAdsTable(); } catch (e: any) { toast(e.message, "error"); }
+  });
+  const up = document.getElementById("ad-upload") as HTMLInputElement;
+  if (up) up.addEventListener("change", async () => { if (!up.files?.length) return; const fd = new FormData(); fd.append("file", up.files[0]); const st = document.getElementById("ad-upload-status")!; st.textContent = "Uploading..."; try { const r = await fetch("/api/admin/upload", { method: "POST", body: fd }); const d = await r.json(); if (d.url) (document.getElementById("ad-img-url") as HTMLInputElement).value = d.url; st.textContent = "Done!"; } catch { st.textContent = "Failed"; } setTimeout(() => st.textContent = "", 2000); });
+}
+async function editAd(id: string): Promise<void> { const d = await api("/api/admin/ads"); openAdDrawer(d.ads.find((a: any) => a.id === id)); }
+async function delAd(id: string, title: string): Promise<void> { if (!confirm(`Delete "${title}"?`)) return; try { await api(`/api/admin/ads?id=${id}`, { method: "DELETE" }); toast("Deleted", "success"); await loadAdsTable(); } catch (e: any) { toast(e.message, "error"); } }
+async function toggleAd(id: string, active: boolean): Promise<void> { try { await api(`/api/admin/ads?id=${id}`, { method: "PUT", body: JSON.stringify({ active }) }); await loadAdsTable(); } catch {} }
+
+// ---------- ANALYTICS ----------
+async function renderAnalytics(c: HTMLElement): Promise<void> {
+  c.innerHTML = `<div style="margin-bottom:20px"><h1 style="margin:0;font-size:22px;font-weight:800">Analytics Dashboard</h1><p style="margin:4px 0 0;font-size:13px;color:var(--fg-soft)">Content statistics & visitor activity</p></div><div id="an-wrap"><div class="note-box">Loading analytics…</div></div>`;
+  try {
+    const data = await api("/api/admin/analytics");
+    const t = data.totals;
+    const statCards = [
+      ["📄", t.pages, "Pages", "acc-primary"], ["📁", t.categories, "Categories", "acc-amber"],
+      ["🗂️", t.cards, "Cards", "acc-emerald"], ["📰", t.articles, "Articles", "acc-purple"],
+      ["📢", t.updates, "Updates", "acc-rose"], ["🔗", t.social, "Social Links", "acc-cyan"],
+      ["📰", t.newspapers, "Newspapers", "acc-orange"], ["📋", t.legal, "Legal Pages", "acc-teal"],
+      ["👥", t.subscribers, "Subscribers", "acc-primary"], ["📢", t.ads, "Ads", "acc-amber"],
+      ["🔖", t.bookmarks, "Bookmarks", "acc-emerald"], ["📜", t.history, "History Entries", "acc-purple"],
+    ];
+    c.querySelector("#an-wrap")!.innerHTML = `
+      <div class="adm-stat-grid">${statCards.map(([i, v, l, a]) => `<div class="adm-stat"><div class="adm-stat-icon ${a}">${i}</div><div class="adm-stat-val">${v}</div><div class="adm-stat-lbl">${l}</div></div>`).join("")}</div>
+      <div class="grid-cards" style="display:grid;grid-template-columns:1fr;gap:20px;margin-top:20px" class="grid-cards grid-2">
+        <div class="adm-panel"><div class="adm-panel-head"><h3>Pages by Category Count</h3></div><div class="adm-panel-body"><ul class="adm-list">${data.pageStats.map((p: any) => `<li><div class="adm-list-icon">📄</div><div style="flex:1"><div class="adm-list-title">${esc(p.title)}</div><div class="adm-list-meta">${p.categories} categories</div></div></li>`).join("")}</ul></div></div>
+        <div class="adm-panel"><div class="adm-panel-head"><h3>Recent Visitor Activity</h3></div><div class="adm-panel-body"><ul class="adm-list">${data.recentHistory.map((h: any) => `<li><div class="adm-list-icon">${h.type === "page" ? "📄" : h.type === "card" ? "🗂️" : "📰"}</div><div style="flex:1"><div class="adm-list-title">${esc(h.title)}</div><div class="adm-list-meta">${new Date(h.createdAt).toLocaleString("en-IN")}</div></div></li>`).join("") || "<li><div class='adm-list-meta'>No activity yet</div></li>"}</ul></div></div>
+      </div>`;
+  } catch { c.querySelector("#an-wrap")!.innerHTML = `<div class="note-box">Failed to load analytics</div>`; }
+}
+
+// ---------- NEWSLETTER ----------
+async function renderNewsletter(c: HTMLElement): Promise<void> {
+  c.innerHTML = `<div style="margin-bottom:20px"><h1 style="margin:0;font-size:22px;font-weight:800">Newsletter Subscribers</h1><p style="margin:4px 0 0;font-size:13px;color:var(--fg-soft)">Manage email subscribers</p></div><div id="nl-wrap"><div class="note-box">Loading…</div></div>`;
+  try {
+    const data = await api("/api/admin/newsletter");
+    c.innerHTML = `<div class="adm-stat-grid" style="grid-template-columns:repeat(2,1fr)"><div class="adm-stat"><div class="adm-stat-icon acc-primary">👥</div><div class="adm-stat-val">${data.count}</div><div class="adm-stat-lbl">Total Subscribers</div></div></div>
+    <div class="adm-panel" style="margin-top:20px"><div class="adm-panel-head"><h3>Subscriber List</h3></div><div class="adm-panel-body"><div class="adm-table-wrap"><table class="adm-table"><thead><tr><th>Email</th><th>Subscribed</th><th style="text-align:right">Actions</th></tr></thead><tbody>${data.subscribers.map((s: any) => `<tr><td>${esc(s.email)}</td><td>${new Date(s.createdAt).toLocaleDateString("en-IN")}</td><td style="text-align:right"><button class="adm-row-btn danger" onclick="admin.delSubscriber('${s.id}')">${AICON.trash}</button></td></tr>`).join("") || `<tr><td colspan="3" style="text-align:center;padding:30px;color:var(--fg-soft)">No subscribers yet</td></tr>`}</tbody></table></div></div></div>`;
+  } catch { c.innerHTML = `<div class="note-box">Failed to load</div>`; }
+}
+async function delSubscriber(id: string): Promise<void> { try { await api(`/api/admin/newsletter?id=${id}`, { method: "DELETE" }); toast("Removed", "success"); renderNewsletter($("#adm-content")!); } catch {} }
+
+// ---------- MAINTENANCE MODE ----------
+async function renderMaintenance(c: HTMLElement): Promise<void> {
+  c.innerHTML = `<div style="margin-bottom:20px"><h1 style="margin:0;font-size:22px;font-weight:800">Maintenance Mode</h1><p style="margin:4px 0 0;font-size:13px;color:var(--fg-soft)">Temporarily take the site offline for updates</p></div><div id="mt-wrap"><div class="note-box">Loading…</div></div>`;
+  try {
+    const data = await fetch("/api/admin/maintenance").then(r => r.json());
+    const enabled = data.enabled;
+    c.innerHTML = `<div class="adm-panel"><div class="adm-panel-body" style="text-align:center;padding:40px">
+      <div style="font-size:48px;margin-bottom:16px">${enabled ? "🔧" : "✅"}</div>
+      <h3 style="margin:0 0 8px;font-size:18px">Maintenance Mode is ${enabled ? "<span style='color:var(--danger)'>ON</span>" : "<span style='color:var(--success)'>OFF</span>"}</h3>
+      <p style="color:var(--fg-soft);font-size:14px;margin:0 0 20px;max-width:400px">${enabled ? "The website is currently offline. Visitors will see a maintenance page." : "The website is live and accessible to all visitors."}</p>
+      <button class="btn ${enabled ? "btn-primary" : "btn-outline"}" onclick="admin.toggleMaintenance(${!enabled})">${enabled ? "🟢 Turn OFF Maintenance" : "🔴 Turn ON Maintenance"}</button>
+    </div></div>`;
+  } catch { c.innerHTML = `<div class="note-box">Failed to load</div>`; }
+}
+async function toggleMaintenance(enable: boolean): Promise<void> {
+  try { await api("/api/admin/maintenance", { method: "PUT", body: JSON.stringify({ enabled: enable }) }); toast(enable ? "Maintenance mode ON" : "Site is live", "success"); renderMaintenance($("#adm-content")!); } catch (e: any) { toast(e.message, "error"); }
+}
+
 // ---------- SETTINGS ----------
 async function renderSettings(c: HTMLElement): Promise<void> {
   const s = aState.content?.settings || {};
@@ -1043,5 +1140,7 @@ export function setupAdminGlobal(): void {
     editNewspaper, delNewspaper,
     editLegal, delLegal,
     editUpdate, delUpdate, toggleUpdate,
+    editAd, delAd, toggleAd,
+    delSubscriber, toggleMaintenance,
   };
 }
