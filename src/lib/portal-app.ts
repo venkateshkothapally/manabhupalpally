@@ -681,20 +681,38 @@ const ESC: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"
 function esc(s: string): string { return String(s ?? "").replace(/[&<>"']/g, (c) => ESC[c]); }
 
 // ---------- Load content from API ----------
-async function loadContent(): Promise<void> {
+async function loadContent(): Promise<boolean> {
   try {
     const res = await fetch("/api/content");
+    if (!res.ok) throw new Error("HTTP " + res.status);
     state.content = (await res.json()) as ContentData;
-  } catch {
-    state.content = { settings: {}, pages: [] };
+    // Validate content has pages
+    if (!state.content || !state.content.pages || state.content.pages.length === 0) {
+      throw new Error("No pages in content");
+    }
+    return true;
+  } catch (e) {
+    state.content = null;
+    return false;
   }
 }
 
 // ---------- INIT ----------
 export async function initPortal(root: HTMLElement): Promise<void> {
   root.innerHTML = `<div style="display:flex;align-items:center;justify-content:center;min-height:100vh;color:var(--fg-soft)">Loading ${esc("Venkat Insights")}…</div>`;
-  await loadContent();
-  if (!state.content) return;
+  const ok = await loadContent();
+  if (!ok) {
+    // Show error with retry button instead of blank page
+    root.innerHTML = `<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;gap:16px;padding:20px;text-align:center">
+      <div style="font-size:48px">⚠️</div>
+      <h2 style="margin:0;color:var(--fg)">Connection Error</h2>
+      <p style="margin:0;color:var(--fg-soft);max-width:400px">Unable to load content. The server may be starting up. Please try again in a moment.</p>
+      <button onclick="location.reload()" style="padding:10px 24px;border-radius:9px;background:var(--primary);color:var(--primary-fg);border:none;cursor:pointer;font-weight:600">Retry Now</button>
+    </div>`;
+    // Auto-retry after 3 seconds
+    setTimeout(() => location.reload(), 3000);
+    return;
+  }
   // Theme: default light, persist user choice in localStorage
   const savedTheme = localStorage.getItem("vi-theme");
   if (savedTheme === "dark" || savedTheme === "light") {
@@ -904,14 +922,14 @@ async function openAdmin(): Promise<void> {
 
 function closeAdmin(): void {
   state.adminMode = false;
-  loadContent().then(() => renderPublic());
+  loadContent().then((ok) => { if (ok) renderPublic(); else location.reload(); });
 }
 
 async function loadAdmin(root: HTMLElement): Promise<void> {
   const adminMod = await import("@/lib/admin-app");
   await adminMod.renderAdmin(root, state.content, () => {
     state.adminMode = false;
-    loadContent().then(() => renderPublic());
+    loadContent().then((ok) => { if (ok) renderPublic(); else location.reload(); });
   });
 }
 

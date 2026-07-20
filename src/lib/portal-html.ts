@@ -153,16 +153,6 @@ export function buildHeader(settings: Record<string, string>, navPages: PageData
         <input type="search" id="header-search" placeholder="Search jobs, exams, services..." oninput="portal.search(this.value)" />
       </div>
       <div class="header-actions">
-        <div class="dropdown">
-          <button class="icon-btn" onclick="portal.toggleDropdown('dd-lang')" aria-label="Language">${ICON.globe}</button>
-          <div class="dropdown-menu" id="dd-lang">
-            <div class="dropdown-label">Language</div>
-            <div class="dropdown-divider"></div>
-            <button class="dropdown-item">English</button>
-            <button class="dropdown-item">తెలుగు (Telugu)</button>
-            <button class="dropdown-item">हिन्दी (Hindi)</button>
-          </div>
-        </div>
         <button class="icon-btn" onclick="portal.toggleTheme()" aria-label="Toggle theme" id="theme-btn">${ICON.moon}</button>
         <button class="icon-btn hidden-sm" aria-label="Notifications">${ICON.bell}</button>
         <button class="icon-btn mobile-menu-btn" onclick="portal.toggleMobileNav()" aria-label="Menu" id="menu-btn">${ICON.menu}</button>
