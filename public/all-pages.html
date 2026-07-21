@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Venkat Insights — Complete Sitemap & All Pages</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#f7faf8;color:#1a2b22;line-height:1.6}
+.header{background:linear-gradient(135deg,#0f766e,#14b8a6);color:#fff;padding:32px 20px;text-align:center;position:sticky;top:0;z-index:100;box-shadow:0 4px 20px rgba(15,118,110,0.3)}
+.header h1{font-size:28px;margin-bottom:4px}
+.header p{font-size:14px;opacity:0.9}
+.header .stats{display:flex;gap:16px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+.header .stat{background:rgba(255,255,255,0.15);padding:8px 16px;border-radius:999px;font-size:13px;font-weight:600}
+.nav-bar{background:#fff;border-bottom:1px solid #e0e8e3;padding:12px 20px;position:sticky;top:72px;z-index:99;display:flex;gap:8px;overflow-x:auto;justify-content:center;flex-wrap:wrap}
+.nav-bar a{padding:8px 16px;border-radius:999px;background:#f0f4f1;color:#5a6b62;text-decoration:none;font-size:13px;font-weight:600;white-space:nowrap;transition:all 0.15s}
+.nav-bar a:hover{background:#0f766e;color:#fff}
+.container{max-width:1200px;margin:0 auto;padding:24px 16px}
+.page-section{margin-bottom:40px;background:#fff;border-radius:12px;overflow:hidden;border:1px solid #e0e8e3;scroll-margin-top:140px}
+.page-header{padding:20px 24px;color:#fff;display:flex;align-items:center;gap:12px}
+.page-header h2{font-size:20px;margin:0}
+.page-header .icon{font-size:28px}
+.ph-jobs{background:linear-gradient(135deg,#0f766e,#14b8a6)}
+.ph-edu{background:linear-gradient(135deg,#059669,#10b981)}
+.ph-govt{background:linear-gradient(135deg,#0891b2,#06b6d4)}
+.ph-news{background:linear-gradient(135deg,#ea580c,#f97316)}
+.ph-tools{background:linear-gradient(135deg,#7c3aed,#8b5cf6)}
+.ph-ai{background:linear-gradient(135deg,#db2777,#ec4899)}
+.ph-about{background:linear-gradient(135deg,#0f766e,#0d9488)}
+.page-body{padding:20px 24px}
+.category{margin-bottom:24px}
+.category:last-child{margin-bottom:0}
+.cat-title{font-size:16px;font-weight:700;color:#0f766e;margin-bottom:10px;display:flex;align-items:center;gap:8px;padding-bottom:8px;border-bottom:2px solid #e0e8e3}
+.cat-title .cat-icon{font-size:20px}
+.cat-title .cat-count{margin-left:auto;font-size:12px;color:#8a9b92;font-weight:500;background:#f0f4f1;padding:2px 10px;border-radius:999px}
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.card-link{display:block;padding:12px 14px;background:#f7faf8;border:1px solid #e0e8e3;border-radius:8px;text-decoration:none;color:#1a2b22;transition:all 0.15s;font-size:13px}
+.card-link:hover{background:#e6f2f0;border-color:#0f766e;transform:translateY(-1px);box-shadow:0 4px 12px rgba(15,118,110,0.1)}
+.card-link .card-title{font-weight:600;color:#1a2b22;margin-bottom:2px}
+.card-link .card-link-url{font-size:11px;color:#8a9b92;word-break:break-all}
+.card-link .card-summary{font-size:11px;color:#5a6b62;margin-top:2px}
+.badge-new{display:inline-block;background:#dcfce7;color:#16a34a;padding:1px 6px;border-radius:4px;font-size:10px;font-weight:700;margin-left:6px}
+.badge-soon{display:inline-block;background:#fef9c3;color:#ca8a04;padding:1px 6px;border-radius:4px;font-size:10px;font-weight:700;margin-left:6px}
+.updates-section{background:#fff7ed;border:1px solid #fed7aa;border-radius:8px;padding:16px;margin-bottom:20px}
+.updates-section h3{font-size:14px;color:#ea580c;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.update-card{display:flex;align-items:center;gap:10px;padding:10px 12px;background:#fff;border-radius:8px;margin-bottom:6px;border:1px solid #fed7aa}
+.update-card .u-icon{font-size:20px}
+.update-card .u-body{flex:1}
+.update-card .u-title{font-size:13px;font-weight:600;color:#1a2b22}
+.update-card .u-desc{font-size:11px;color:#5a6b62}
+.update-card .u-badge{padding:2px 8px;border-radius:4px;font-size:10px;font-weight:700}
+.b-new{background:#dcfce7;color:#16a34a}
+.b-update{background:#fef3e2;color:#d97706}
+.b-result{background:#e6f2f0;color:#0f766e}
+.b-alert{background:#fee2e2;color:#dc2626}
+.b-info{background:#e0f2fe;color:#0284c7}
+.b-ticket{background:#f3e8fd;color:#7c3aed}
+.footer{text-align:center;padding:32px 20px;color:#8a9b92;font-size:13px}
+.footer a{color:#0f766e}
+@media(max-width:640px){.cards-grid{grid-template-columns:1fr}.header h1{font-size:22px}.nav-bar{top:64px}}
+</style>
+</head>
+<body>
+
+<div class="header">
+<h1>🔗 Venkat Insights — Complete Sitemap</h1>
+<p>All pages, categories, cards & links in one place</p>
+<div class="stats">
+<span class="stat">📄 7 Pages</span>
+<span class="stat">📁 58 Categories</span>
+<span class="stat">🗂️ 375 Cards</span>
+<span class="stat">📰 4 Articles</span>
+<span class="stat">📢 9 Updates</span>
+</div>
+</div>
+
+<div class="nav-bar">
+<a href="#jobs">💼 Jobs</a>
+<a href="#education">🎓 Education</a>
+<a href="#govt">🌐 Govt Services</a>
+<a href="#news">📰 Newspapers</a>
+<a href="#tools">🔧 Tools</a>
+<a href="#ai">🤖 AI Tools</a>
+<a href="#about">👤 About</a>
+<a href="/" target="_blank">🏠 Open Live Site →</a>
+</div>
+
+<div class="container">
+
+<!-- JOBS -->
+<div class="page-section" id="jobs">
+<div class="page-header ph-jobs"><span class="icon">💼</span><h2>Jobs & Recruitment Portal</h2></div>
+<div class="page-body">
+
+<div class="updates-section"><h3>📢 Latest Updates</h3>
+<div class="update-card"><span class="u-icon">📢</span><div class="u-body"><div class="u-title">TSPSC Group 1 Notification 2025</div><div class="u-desc">Applications open — last date 10 Feb 2025</div></div><span class="u-badge b-new">NEW</span></div>
+<div class="update-card"><span class="u-icon">📅</span><div class="u-body"><div class="u-title">SSC CGL 2025 Exam Schedule</div><div class="u-desc">Tier 1 exam in June 2025</div></div><span class="u-badge b-update">UPDATE</span></div>
+<div class="update-card"><span class="u-icon">✅</span><div class="u-body"><div class="u-title">RRB NTPC Result Declared</div><div class="u-desc">Check your CBT 1 result</div></div><span class="u-badge b-result">RESULT</span></div>
+</div>
+
+<div class="category"><div class="cat-title"><span class="cat-icon">🔔</span>Latest Job Notifications <span class="cat-count">6</span></div>
+<div class="cards-grid">
+<a class="card-link" href="/"><div class="card-title">Latest Recruitments</div><div class="card-summary">Latest Government Job Notifications</div><div class="card-link-url">Coming Soon</div></a>
+<a class="card-link" href="/"><div class="card-title">Apply Online</div><div class="card-summary">Online Applications</div><div class="card-link-url">Coming Soon</div></a>
+<a class="card-link" href="/"><div class="card-title">Hall Tickets</div><div class="card-summary">Download Admit Cards</div><div class="card-link-url">Coming Soon</div></a>
+<a class="card-link" href="/"><div class="card-title">Results</div><div class="card-summary">Recruitment Results</div><div class="card-link-url">Coming Soon</div></a>
+<a class="card-link" href="/"><div class="card-title">Answer Keys</div><div class="card-summary">Official Answer Keys</div><div class="card-link-url">Coming Soon</div></a>
+<a class="card-link" href="/"><div class="card-title">Merit Lists</div><div class="card-summary">Selection & Merit Lists</div><div class="card-link-url">Coming Soon</div></a>
+</div></div>
+
+<div class="category"><div class="cat-title"><span class="cat-icon">🏛️</span>Telangana Government Jobs <span class="cat-count">18</span></div>
+<div class="cards-grid">
+<a class="card-link" href="https://websitenew.tgpsc.gov.in/tspscIdAadharNo" target="_blank"><div class="card-title">Know your TGPSC ID</div><div class="card-summary">Find your TGPSC registration ID</div><div class="card-link-url">websitenew.tgpsc.gov.in</div></a>
+<a class="card-link" href="/"><div class="card-title">TSPSC Group 1</div><div class="card-summary">Gazetted Officer Recruitment</div><div class="card-link-url">Coming Soon</div></a>
+<a class="card-link" href="/"><div class="card-title">TSPSC Group 2</div><div class="card-summary">Executive Posts</div><div class="card-link-url">Coming Soon</div></a>
+<a class="card-link" href="/"><div class="card-title">TSPSC Group 3</div><div class="card-summary">Departmental Recruitment</div><div class="card-link-url">Coming Soon</div></a>
+<a class="card-link" href="/"><div class="card-title">TSPSC Group 4</div><div class="card-summary">Junior Assistant Recruitment</div><div class="card-link-url">Coming Soon</div></a>
+<a class="card-link" href="/"><div class="card-title">TSPSC DAO</div><div class="card-summary">Divisional Accounts Officer</div><div class="card-link-url">Coming Soon</div></a>
+<a class="card-link" href="/"><div class="card-title">TSPSC AEE</div><div class="card-summary">Assistant Executive Engineer</div><div class="card-link-url">Coming Soon</div></a>
+<a class="card-link" href="/"><div class="card-title">TSPSC AE</div><div class="card-summary">Assistant Engineer</div><div class="card-link-url">Coming Soon</div></a>
+<a class="card-link" href="/"><div class="card-title">TSPSC Lecturer</div><div class="card-summary">Degree & Junior College Lecturer</div><div class="card-link-url">Coming Soon</div></a>
+<a class="card-link" href="/"><div class="card-title">Polytechnic Lecturer</div><div class="card-summary">Technical Education Recruitment</div><div class="card-link-url">Coming Soon</div></a>
+<a class="card-link" href="/"><div class="card-title">Junior Lecturer</div><div class="card-summary">Intermediate Education</div><div class="card-link-url">Coming Soon</div></a>
+<a class="card-link" href="/"><div class="card-title">Degree Lecturer</div><div class="card-summary">Degree College Recruitment</div><div class="card-link-url">Coming Soon</div></a>
+<a class="card-link" href="https://tgdsc.aptonline.in/tgdsc/" target="_blank"><div class="card-title">TG DSC</div><div class="card-summary">Teacher Recruitment</div><div class="card-link-url">tgdsc.aptonline.in</div></a>
+<a class="card-link" href="/"><div class="card-title">Police Recruitment</div><div class="card-summary">Constable & SI Recruitment</div><div class="card-link-url">Coming Soon</div></a>
+<a class="card-link" href="/"><div class="card-title">Forest Recruitment</div><div class="card-summary">Forest Department Jobs</div><div class="card-link-url">Coming Soon</div></a>
+<a class="card-link" href="/"><div class="card-title">High Court Recruitment</div><div class="card-summary">Judicial Jobs</div><div class="card-link-url">Coming Soon</div></a>
+<a class="card-link" href="/"><div class="card-title">Health Department Jobs</div><div class="card-summary">Medical & Health Recruitment</div><div class="card-link-url">Coming Soon</div></a>
+<a class="card-link" href="/"><div class="card-title">Municipal Jobs</div><div class="card-summary">Urban Local Body Recruitment</div><div class="card-link-url">Coming Soon</div></a>
+</div></div>
+
+<div class="category"><div class="cat-title"><span class="cat-icon">🏢</span>Central Government Jobs <span class="cat-count">8</span></div>
+<div class="cards-grid">
+<a class="card-link" href="https://www.upsc.gov.in/" target="_blank"><div class="card-title">UPSC Civil Services</div><div class="card-summary">IAS, IPS, IFS & Central Services</div><div class="card-link-url">upsc.gov.in</div></a>
+<a class="card-link" href="https://ssc.gov.in/home/apply" target="_blank"><div class="card-title">SSC CGL</div><div class="card-summary">Combined Graduate Level Exam</div><div class="card-link-url">ssc.gov.in</div></a>
+<a class="card-link" href="https://ssc.gov.in/home/apply" target="_blank"><div class="card-title">SSC CHSL</div><div class="card-summary">Higher Secondary Level Exam</div><div class="card-link-url">ssc.gov.in</div></a>
+<a class="card-link" href="https://ssc.gov.in/home/apply" target="_blank"><div class="card-title">SSC MTS</div><div class="card-summary">Multi Tasking Staff Recruitment</div><div class="card-link-url">ssc.gov.in</div></a>
+<a class="card-link" href="https://ssc.gov.in/home/apply" target="_blank"><div class="card-title">SSC GD</div><div class="card-summary">General Duty Constable</div><div class="card-link-url">ssc.gov.in</div></a>
+<a class="card-link" href="https://ssc.gov.in/home/apply" target="_blank"><div class="card-title">SSC JE</div><div class="card-summary">Junior Engineer Recruitment</div><div class="card-link-url">ssc.gov.in</div></a>
+<a class="card-link" href="https://ssc.gov.in/home/apply" target="_blank"><div class="card-title">SSC CPO</div><div class="card-summary">Sub Inspector Recruitment</div><div class="card-link-url">ssc.gov.in</div></a>
+<a class="card-link" href="https://ssc.gov.in/home/apply" target="_blank"><div class="card-title">SSC Stenographer</div><div class="card-summary">Steno Grade C & D</div><div class="card-link-url">ssc.gov.in</div></a>
+</div></div>
+
+<div class="category"><div class="cat-title"><span class="cat-icon">🚂</span>Railway Jobs <span class="cat-count">6</span></div>
+<div class="cards-grid">
+<a class="card-link" href="https://rrbsecunderabad.gov.in/archive_type/employment-notices/" target="_blank"><div class="card-title">RRB NTPC</div><div class="card-summary">Non Technical Popular Categories</div><div class="card-link-url">rrbsecunderabad.gov.in</div></a>
+<a class="card-link" href="https://rrbsecunderabad.gov.in/archive_type/employment-notices/" target="_blank"><div class="card-title">RRB Group D</div><div class="card-summary">Level-1 Railway Jobs</div><div class="card-link-url">rrbsecunderabad.gov.in</div></a>
+<a class="card-link" href="https://rrbsecunderabad.gov.in/archive_type/employment-notices/" target="_blank"><div class="card-title">RRB JE</div><div class="card-summary">Junior Engineer Recruitment</div><div class="card-link-url">rrbsecunderabad.gov.in</div></a>
+<a class="card-link" href="https://rrbsecunderabad.gov.in/archive_type/employment-notices/" target="_blank"><div class="card-title">RRB ALP</div><div class="card-summary">Assistant Loco Pilot</div><div class="card-link-url">rrbsecunderabad.gov.in</div></a>
+<a class="card-link" href="https://rrbsecunderabad.gov.in/archive_type/employment-notices/" target="_blank"><div class="card-title">RRB Technician</div><div class="card-summary">Technician Recruitment</div><div class="card-link-url">rrbsecunderabad.gov.in</div></a>
+<a class="card-link" href="/"><div class="card-title">Metro Rail Jobs</div><div class="card-summary">Metro Rail Recruitment</div><div class="card-link-url">Coming Soon</div></a>
+</div></div>
+
+<div class="category"><div class="cat-title"><span class="cat-icon">🏦</span>Banking Jobs <span class="cat-count">9</span></div>
+<div class="cards-grid">
+<a class="card-link" href="/"><div class="card-title">SBI PO</div><div class="card-summary">Probationary Officer</div><div class="card-link-url">Coming Soon</div></a>
+<a class="card-link" href="/"><div class="card-title">SBI Clerk</div><div class="card-summary">Junior Associate Recruitment</div><div class="card-link-url">Coming Soon</div></a>
+<a class="card-link" href="/"><div class="card-title">SBI SO</div><div class="card-summary">Specialist Officer Recruitment</div><div class="card-link-url">Coming Soon</div></a>
+<a class="card-link" href="/"><div class="card-title">IBPS PO</div><div class="card-summary">Bank Probationary Officer</div><div class="card-link-url">Coming Soon</div></a>
+<a class="card-link" href="/"><div class="card-title">IBPS Clerk</div><div class="card-summary">Clerical Recruitment</div><div class="card-link-url">Coming Soon</div></a>
+<a class="card-link" href="/"><div class="card-title">IBPS SO</div><div class="card-summary">Specialist Officer</div><div class="card-link-url">Coming Soon</div></a>
+<a class="card-link" href="/"><div class="card-title">RBI Assistant</div><div class="card-summary">Reserve Bank Recruitment</div><div class="card-link-url">Coming Soon</div></a>
+<a class="card-link" href="/"><div class="card-title">RBI Grade B</div><div class="card-summary">Officer Recruitment</div><div class="card-link-url">Coming Soon</div></a>
+<a class="card-link" href="/"><div class="card-title">NABARD</div><div class="card-summary">Agriculture & Rural Development Bank</div><div class="card-link-url">Coming Soon</div></a>
+</div></div>
+
+<div class="category"><div class="cat-title"><span class="cat-icon">🛡️</span>Defence Jobs <span class="cat-count">8</span></div>
+<div class="cards-grid">
+<a class="card-link" href="https://nda.nic.in/" target="_blank"><div class="card-title">NDA</div><div class="card-summary">National Defence Academy</div><div class="card-link-url">nda.nic.in</div></a>
+<a class="card-link" href="https://upsconline.nic.in/" target="_blank"><div class="card-title">CDS</div><div class="card-summary">Combined Defence Services</div><div class="card-link-url">upsconline.nic.in</div></a>
+<a class="card-link" href="https://afcat.cdac.in/AFCAT/" target="_blank"><div class="card-title">AFCAT</div><div class="card-summary">Air Force Common Admission Test</div><div class="card-link-url">afcat.cdac.in</div></a>
+<a class="card-link" href="https://joinindianarmy.nic.in/index.htm" target="_blank"><div class="card-title">Agniveer Army</div><div class="card-summary">Indian Army Recruitment</div><div class="card-link-url">joinindianarmy.nic.in</div></a>
+<a class="card-link" href="https://joinindiannavy.gov.in/" target="_blank"><div class="card-title">Agniveer Navy</div><div class="card-summary">Indian Navy Recruitment</div><div class="card-link-url">joinindiannavy.gov.in</div></a>
+<a class="card-link" href="https://agnipathvayu.cdac.in/" target="_blank"><div class="card-title">Agniveer Air Force</div><div class="card-summary">Indian Air Force Recruitment</div><div class="card-link-url">agnipathvayu.cdac.in</div></a>
+<a class="card-link" href="https://joinindiancoastguard.cdac.in/" target="_blank"><div class="card-title">Indian Coast Guard</div><div class="card-summary">Coast Guard Recruitment</div><div class="card-link-url">joinindiancoastguard.cdac.in</div></a>
+<a class="card-link" href="/"><div class="card-title">CAPF</div><div class="card-summary">Central Armed Police Forces</div><div class="card-link-url">Coming Soon</div></a>
+</div></div>
+
+<div class="category"><div class="cat-title"><span class="cat-icon">⚖️</span>Judiciary Jobs <span class="cat-count">4</span></div>
+<div class="cards-grid">
+<a class="card-link" href="/"><div class="card-title">High Court Jobs</div><div class="card-link-url">Coming Soon</div></a>
+<a class="card-link" href="/"><div class="card-title">District Court Jobs</div><div class="card-link-url">Coming Soon</div></a>
+<a class="card-link" href="/"><div class="card-title">Civil Judge Recruitment</div><div class="card-link-url">Coming Soon</div></a>
+<a class="card-link" href="/"><div class="card-title">Public Prosecutor</div><div class="card-link-url">Coming Soon</div></a>
+</div></div>
+
+<div class="category"><div class="cat-title"><span class="cat-icon">🏭</span>PSU Jobs <span class="cat-count">9</span></div>
+<div class="cards-grid">
+<a class="card-link" href="/"><div class="card-title">BHEL</div><div class="card-link-url">Coming Soon</div></a>
+<a class="card-link" href="/"><div class="card-title">BEL</div><div class="card-link-url">Coming Soon</div></a>
+<a class="card-link" href="/"><div class="card-title">HAL</div><div class="card-link-url">Coming Soon</div></a>
+<a class="card-link" href="/"><div class="card-title">NTPC</div><div class="card-link-url">Coming Soon</div></a>
+<a class="card-link" href="/"><div class="card-title">ONGC</div><div class="card-link-url">Coming Soon</div></a>
+<a class="card-link" href="/"><div class="card-title">GAIL</div><div class="card-link-url">Coming Soon</div></a>
+<a class="card-link" href="/"><div class="card-title">DRDO</div><div class="card-link-url">Coming Soon</div></a>
+<a class="card-link" href="/"><div class="card-title">ISRO</div><div class="card-link-url">Coming Soon</div></a>
+<a class="card-link" href="/"><div class="card-title">ECIL</div><div class="card-link-url">Coming Soon</div></a>
+</div></div>
+
+<div class="category"><div class="cat-title"><span class="cat-icon">🎓</span>Apprenticeships & Internships <span class="cat-count">7</span></div>
+<div class="cards-grid">
+<a class="card-link" href="/"><div class="card-title">NATS</div><div class="card-summary">National Apprenticeship Training Scheme</div><div class="card-link-url">Coming Soon</div></a>
+<a class="card-link" href="/"><div class="card-title">NAPS</div><div class="card-summary">National Apprenticeship Promotion Scheme</div><div class="card-link-url">Coming Soon</div></a>
+<a class="card-link" href="/"><div class="card-title">DRDO Internship</div><div class="card-link-url">Coming Soon</div></a>
+<a class="card-link" href="/"><div class="card-title">ISRO Internship</div><div class="card-link-url">Coming Soon</div></a>
+<a class="card-link" href="/"><div class="card-title">Railway Apprenticeship</div><div class="card-link-url">Coming Soon</div></a>
+<a class="card-link" href="/"><div class="card-title">BHEL Apprenticeship</div><div class="card-link-url">Coming Soon</div></a>
+<a class="card-link" href="/"><div class="card-title">Singareni Apprenticeship</div><div class="card-link-url">Coming Soon</div></a>
+</div></div>
+
+<div class="category"><div class="cat-title"><span class="cat-icon">📄</span>Results & Downloads <span class="cat-count">6</span></div>
+<div class="cards-grid">
+<a class="card-link" href="/"><div class="card-title">Hall Tickets</div><div class="card-link-url">Coming Soon</div></a>
+<a class="card-link" href="/"><div class="card-title">Results</div><div class="card-link-url">Coming Soon</div></a>
+<a class="card-link" href="/"><div class="card-title">Answer Keys</div><div class="card-link-url">Coming Soon</div></a>
+<a class="card-link" href="/"><div class="card-title">Selection Lists</div><div class="card-link-url">Coming Soon</div></a>
+<a class="card-link" href="/"><div class="card-title">Merit Lists</div><div class="card-link-url">Coming Soon</div></a>
+<a class="card-link" href="/"><div class="card-title">Joining Letters</div><div class="card-link-url">Coming Soon</div></a>
+</div></div>
+
+</div></div>
+
+<!-- EDUCATION -->
+<div class="page-section" id="education">
+<div class="page-header ph-edu"><span class="icon">🎓</span><h2>Education & Entrance Exams</h2></div>
+<div class="page-body">
+
+<div class="updates-section"><h3>📢 Latest Updates</h3>
+<div class="update-card"><span class="u-icon">🎓</span><div class="u-body"><div class="u-title">TG EAPCET 2025 Counselling Started</div><div class="u-desc">Register for web counselling</div></div><span class="u-badge b-new">NEW</span></div>
+<div class="update-card"><span class="u-icon">🎟️</span><div class="u-body"><div class="u-title">NEET UG 2025 Admit Cards Released</div><div class="u-desc">Download from NTA website</div></div><span class="u-badge b-ticket">HALL TICKET</span></div>
+<div class="update-card"><span class="u-icon">📊</span><div class="u-body"><div class="u-title">JEE Main 2025 Session 2 Results</div><div class="u-desc">Check your score</div></div><span class="u-badge b-result">RESULT</span></div>
+</div>
+
+<div class="category"><div class="cat-title"><span class="cat-icon">📝</span>Telangana State Entrance Exams <span class="cat-count">16</span></div>
+<div class="cards-grid">
+<a class="card-link" href="https://eapcet.tgche.ac.in/" target="_blank"><div class="card-title">TG EAPCET</div><div class="card-summary">Engineering, Agriculture & Pharmacy</div><div class="card-link-url">eapcet.tgche.ac.in</div></a>
+<a class="card-link" href="https://ecet.tgche.ac.in/" target="_blank"><div class="card-title">TG ECET</div><div class="card-summary">Diploma to B.Tech Admissions</div><div class="card-link-url">ecet.tgche.ac.in</div></a>
+<a class="card-link" href="https://icet.tgche.ac.in/" target="_blank"><div class="card-title">TG ICET</div><div class="card-summary">MBA & MCA Admissions</div><div class="card-link-url">icet.tgche.ac.in</div></a>
+<a class="card-link" href="https://pgecet.tgche.ac.in/" target="_blank"><div class="card-title">TG PGECET</div><div class="card-summary">M.Tech Admissions</div><div class="card-link-url">pgecet.tgche.ac.in</div></a>
+<a class="card-link" href="https://lawcet.tgche.ac.in/" target="_blank"><div class="card-title">TG LAWCET</div><div class="card-summary">LLB Admissions</div><div class="card-link-url">lawcet.tgche.ac.in</div></a>
+<a class="card-link" href="https://edcet.tgche.ac.in/" target="_blank"><div class="card-title">TG EdCET</div><div class="card-summary">B.Ed Admissions</div><div class="card-link-url">edcet.tgche.ac.in</div></a>
+<a class="card-link" href="https://tgpolycet.nic.in/default.aspx" target="_blank"><div class="card-title">TG POLYCET</div><div class="card-summary">Diploma Admissions</div><div class="card-link-url">tgpolycet.nic.in</div></a>
+<a class="card-link" href="https://cuet.nta.nic.in" target="_blank"><div class="card-title">CUET (UG)</div><div class="card-summary">Common University Entrance Test</div><div class="card-link-url">cuet.nta.nic.in</div></a>
+<a class="card-link" href="https://ugcnet.nta.nic.in" target="_blank"><div class="card-title">UGC NET</div><div class="card-summary">Assistant Professor & JRF</div><div class="card-link-url">ugcnet.nta.nic.in</div></a>
+<a class="card-link" href="https://jeemain.nta.nic.in" target="_blank"><div class="card-title">JEE MAINS</div><div class="card-summary">Engineering/Architecture Admissions</div><div class="card-link-url">jeemain.nta.nic.in</div></a>
+</div></div>
+
+<div class="category"><div class="cat-title"><span class="cat-icon">🩺</span>Medical & Health Sciences <span class="cat-count">13</span></div>
+<div class="cards-grid">
+<a class="card-link" href="https://neet.nta.nic.in/" target="_blank"><div class="card-title">NEET UG</div><div class="card-summary">MBBS & BDS Admissions</div><div class="card-link-url">neet.nta.nic.in</div></a>
+<a class="card-link" href="https://nbe.edu.in" target="_blank"><div class="card-title">NEET All Services</div><div class="card-summary">Entrance & Screening Tests</div><div class="card-link-url">nbe.edu.in</div></a>
+<a class="card-link" href="https://www.knruhs.telangana.gov.in/" target="_blank"><div class="card-title">KNRUHS Admissions</div><div class="card-summary">Medical UG & PG Admissions</div><div class="card-link-url">knruhs.telangana.gov.in</div></a>
+<a class="card-link" href="https://aaccc.gov.in/counselling-admissions/" target="_blank"><div class="card-title">AYUSH Admissions</div><div class="card-summary">Ayurveda, Yoga, Unani, Siddha</div><div class="card-link-url">aaccc.gov.in</div></a>
+</div></div>
+
+<div class="category"><div class="cat-title"><span class="cat-icon">🔬</span>Research & PhD <span class="cat-count">7</span></div>
+<div class="cards-grid">
+<a class="card-link" href="https://ugcnet.nta.nic.in/" target="_blank"><div class="card-title">UGC NET</div><div class="card-summary">JRF & Assistant Professor Eligibility</div><div class="card-link-url">ugcnet.nta.nic.in</div></a>
+<a class="card-link" href="https://csirnet.nta.nic.in/" target="_blank"><div class="card-title">CSIR NET</div><div class="card-summary">Science Research Eligibility</div><div class="card-link-url">csirnet.nta.nic.in</div></a>
+<a class="card-link" href="https://gate2026.iitg.ac.in/" target="_blank"><div class="card-title">GATE 2026</div><div class="card-summary">Graduate Aptitude Test in Engineering</div><div class="card-link-url">gate2026.iitg.ac.in</div></a>
+</div></div>
+
+<div class="category"><div class="cat-title"><span class="cat-icon">💰</span>Scholarships <span class="cat-count">7</span></div>
+<div class="cards-grid">
+<a class="card-link" href="https://telanganaepass.cgg.gov.in/" target="_blank"><div class="card-title">Telangana ePASS</div><div class="card-summary">Fee Reimbursement & Scholarships</div><div class="card-link-url">telanganaepass.cgg.gov.in</div></a>
+<a class="card-link" href="https://scholarships.gov.in/" target="_blank"><div class="card-title">National Scholarship Portal</div><div class="card-summary">Central Government Scholarships</div><div class="card-link-url">scholarships.gov.in</div></a>
+</div></div>
+
+</div></div>
+
+<!-- GOVT SERVICES -->
+<div class="page-section" id="govt">
+<div class="page-header ph-govt"><span class="icon">🌐</span><h2>Government Services</h2></div>
+<div class="page-body">
+
+<div class="updates-section"><h3>📢 Latest Updates</h3>
+<div class="update-card"><span class="u-icon">🆔</span><div class="u-body"><div class="u-title">Aadhaar Free Update Deadline Extended</div><div class="u-desc">Update documents free until March 2025</div></div><span class="u-badge b-alert">ALERT</span></div>
+<div class="update-card"><span class="u-icon">✈️</span><div class="u-body"><div class="u-title">Passport Seva — New Appointment Slots</div><div class="u-desc">Book your passport appointment</div></div><span class="u-badge b-info">INFO</span></div>
+<div class="update-card"><span class="u-icon">🛒</span><div class="u-body"><div class="u-title">Ration Card Online Application Open</div><div class="u-desc">Apply via MeeSeva</div></div><span class="u-badge b-new">NEW</span></div>
+</div>
+
+<div class="category"><div class="cat-title"><span class="cat-icon">🆔</span>Aadhaar Services <span class="cat-count">6</span></div>
+<div class="cards-grid">
+<a class="card-link" href="https://uidai.gov.in/" target="_blank"><div class="card-title">UIDAI</div><div class="card-summary">Official Aadhaar portal</div><div class="card-link-url">uidai.gov.in</div></a>
+<a class="card-link" href="https://myaadhaar.uidai.gov.in/" target="_blank"><div class="card-title">My Aadhaar</div><div class="card-summary">Aadhaar online services</div><div class="card-link-url">myaadhaar.uidai.gov.in</div></a>
+<a class="card-link" href="https://myaadhaar.uidai.gov.in/genricDownloadAadhaar/en/" target="_blank"><div class="card-title">Download Aadhaar</div><div class="card-link-url">myaadhaar.uidai.gov.in</div></a>
+<a class="card-link" href="https://myaadhaar.uidai.gov.in/CheckAadhaarStatus/en" target="_blank"><div class="card-title">Check Aadhaar Status</div><div class="card-link-url">myaadhaar.uidai.gov.in</div></a>
+</div></div>
+
+<div class="category"><div class="cat-title"><span class="cat-icon">💳</span>PAN Services <span class="cat-count">4</span></div>
+<div class="cards-grid">
+<a class="card-link" href="https://tinpan.proteantech.in/" target="_blank"><div class="card-title">PAN Apply</div><div class="card-summary">Apply for new PAN card</div><div class="card-link-url">tinpan.proteantech.in</div></a>
+<a class="card-link" href="https://onlineservices.proteantech.in/paam/requestAndDownloadEPAN.html" target="_blank"><div class="card-title">Download e-PAN</div><div class="card-link-url">proteantech.in</div></a>
+</div></div>
+
+<div class="category"><div class="cat-title"><span class="cat-icon">✈️</span>Passport Services <span class="cat-count">6</span></div>
+<div class="cards-grid">
+<a class="card-link" href="https://www.passportindia.gov.in/" target="_blank"><div class="card-title">Passport Seva</div><div class="card-summary">Official passport portal</div><div class="card-link-url">passportindia.gov.in</div></a>
+<a class="card-link" href="https://www.passportindia.gov.in/psp/Apply" target="_blank"><div class="card-title">Passport Application</div><div class="card-link-url">passportindia.gov.in</div></a>
+<a class="card-link" href="https://www.passportindia.gov.in/psp/TatkaalPassports" target="_blank"><div class="card-title">Tatkaal Passport</div><div class="card-link-url">passportindia.gov.in</div></a>
+</div></div>
+
+<div class="category"><div class="cat-title"><span class="cat-icon">🚨</span>Emergency Services <span class="cat-count">6</span></div>
+<div class="cards-grid">
+<a class="card-link" href="tel:100"><div class="card-title">Police</div><div class="card-summary">Helpline: 100</div><div class="card-link-url">tel:100</div></a>
+<a class="card-link" href="tel:101"><div class="card-title">Fire</div><div class="card-summary">Helpline: 101</div><div class="card-link-url">tel:101</div></a>
+<a class="card-link" href="tel:102"><div class="card-title">Ambulance</div><div class="card-summary">Helpline: 102</div><div class="card-link-url">tel:102</div></a>
+<a class="card-link" href="tel:108"><div class="card-title">Emergency</div><div class="card-summary">Helpline: 108</div><div class="card-link-url">tel:108</div></a>
+<a class="card-link" href="tel:1098"><div class="card-title">Child Help</div><div class="card-summary">Helpline: 1098</div><div class="card-link-url">tel:1098</div></a>
+<a class="card-link" href="tel:1930"><div class="card-title">Cyber Crime</div><div class="card-summary">Helpline: 1930</div><div class="card-link-url">tel:1930</div></a>
+</div></div>
+
+<div class="category"><div class="cat-title"><span class="cat-icon">🏛️</span>Quick Government Portals <span class="cat-count">5</span></div>
+<div class="cards-grid">
+<a class="card-link" href="https://tg.meeseva.telangana.gov.in/" target="_blank"><div class="card-title">MeeSeva</div><div class="card-summary">Telangana citizen services</div><div class="card-link-url">tg.meeseva.telangana.gov.in</div></a>
+<a class="card-link" href="https://www.tgpsc.gov.in/" target="_blank"><div class="card-title">TGPSC</div><div class="card-summary">Telangana Public Service Commission</div><div class="card-link-url">tgpsc.gov.in</div></a>
+<a class="card-link" href="https://tgtransport.net/" target="_blank"><div class="card-title">TG Transport</div><div class="card-link-url">tgtransport.net</div></a>
+<a class="card-link" href="https://www.tspolice.gov.in/" target="_blank"><div class="card-title">TG Police</div><div class="card-link-url">tspolice.gov.in</div></a>
+</div></div>
+
+</div></div>
+
+<!-- NEWS -->
+<div class="page-section" id="news">
+<div class="page-header ph-news"><span class="icon">📰</span><h2>Newspapers & News Websites</h2></div>
+<div class="page-body">
+<div class="category"><div class="cat-title"><span class="cat-icon">📖</span>Telugu E-Papers <span class="cat-count">11</span></div>
+<div class="cards-grid">
+<a class="card-link" href="https://eenadu.net/epaper" target="_blank"><div class="card-title">Eenadu</div><div class="card-link-url">eenadu.net/epaper</div></a>
+<a class="card-link" href="https://www.sakshi.com/epaper" target="_blank"><div class="card-title">Sakshi</div><div class="card-link-url">sakshi.com/epaper</div></a>
+<a class="card-link" href="https://epaper.andhrajyothy.com/" target="_blank"><div class="card-title">Andhra Jyothy</div><div class="card-link-url">epaper.andhrajyothy.com</div></a>
+</div></div>
+<div class="category"><div class="cat-title"><span class="cat-icon">📄</span>English E-Papers <span class="cat-count">3</span></div>
+<div class="cards-grid">
+<a class="card-link" href="https://epaper.thehindu.com/" target="_blank"><div class="card-title">The Hindu</div><div class="card-link-url">epaper.thehindu.com</div></a>
+<a class="card-link" href="https://epaper.timesgroup.com/" target="_blank"><div class="card-title">Times of India</div><div class="card-link-url">epaper.timesgroup.com</div></a>
+</div></div>
+<div class="category"><div class="cat-title"><span class="cat-icon">🌐</span>English News Websites <span class="cat-count">9</span></div>
+<div class="cards-grid">
+<a class="card-link" href="https://www.thehindu.com/" target="_blank"><div class="card-title">The Hindu</div><div class="card-link-url">thehindu.com</div></a>
+<a class="card-link" href="https://timesofindia.indiatimes.com/" target="_blank"><div class="card-title">Times of India</div><div class="card-link-url">timesofindia.indiatimes.com</div></a>
+<a class="card-link" href="https://indianexpress.com/" target="_blank"><div class="card-title">Indian Express</div><div class="card-link-url">indianexpress.com</div></a>
+<a class="card-link" href="https://economictimes.indiatimes.com/" target="_blank"><div class="card-title">Economic Times</div><div class="card-link-url">economictimes.indiatimes.com</div></a>
+</div></div>
+</div></div>
+
+<!-- TOOLS -->
+<div class="page-section" id="tools">
+<div class="page-header ph-tools"><span class="icon">🔧</span><h2>Useful Tools & Utilities</h2></div>
+<div class="page-body">
+<div class="category"><div class="cat-title"><span class="cat-icon">🧮</span>Calculators <span class="cat-count">6</span></div>
+<div class="cards-grid">
+<a class="card-link" href="/" onclick="event.preventDefault()"><div class="card-title">Age Calculator</div><div class="card-summary">Calculate exact age from birthdate</div><div class="card-link-url">Interactive Tool ✓</div></a>
+<a class="card-link" href="/" onclick="event.preventDefault()"><div class="card-title">Percentage Calculator</div><div class="card-summary">Calculate percentages easily</div><div class="card-link-url">Interactive Tool ✓</div></a>
+<a class="card-link" href="/" onclick="event.preventDefault()"><div class="card-title">BMI Calculator</div><div class="card-summary">Body Mass Index calculator</div><div class="card-link-url">Interactive Tool ✓</div></a>
+<a class="card-link" href="/" onclick="event.preventDefault()"><div class="card-title">EMI Calculator</div><div class="card-summary">Loan EMI calculator</div><div class="card-link-url">Interactive Tool ✓</div></a>
+<a class="card-link" href="/" onclick="event.preventDefault()"><div class="card-title">GPA Calculator</div><div class="card-summary">Grade Point Average calculator</div><div class="card-link-url">Interactive Tool ✓</div></a>
+<a class="card-link" href="/" onclick="event.preventDefault()"><div class="card-title">CGPA Calculator</div><div class="card-summary">Cumulative GPA calculator</div><div class="card-link-url">Interactive Tool ✓</div></a>
+</div></div>
+<div class="category"><div class="cat-title"><span class="cat-icon">⚙️</span>Utility Tools <span class="cat-count">6</span></div>
+<div class="cards-grid">
+<a class="card-link" href="/" onclick="event.preventDefault()"><div class="card-title">QR Code Generator</div><div class="card-summary">Generate QR codes instantly</div><div class="card-link-url">Interactive Tool ✓</div></a>
+<a class="card-link" href="/" onclick="event.preventDefault()"><div class="card-title">Password Generator</div><div class="card-summary">Generate secure passwords</div><div class="card-link-url">Interactive Tool ✓</div></a>
+<a class="card-link" href="/" onclick="event.preventDefault()"><div class="card-title">Text Counter</div><div class="card-summary">Count words, characters, lines</div><div class="card-link-url">Interactive Tool ✓</div></a>
+<a class="card-link" href="/" onclick="event.preventDefault()"><div class="card-title">Unit Converter</div><div class="card-summary">Convert between units</div><div class="card-link-url">Interactive Tool ✓</div></a>
+<a class="card-link" href="/" onclick="event.preventDefault()"><div class="card-title">Color Picker</div><div class="card-summary">Pick and convert colors</div><div class="card-link-url">Interactive Tool ✓</div></a>
+</div></div>
+</div></div>
+
+<!-- AI TOOLS -->
+<div class="page-section" id="ai">
+<div class="page-header ph-ai"><span class="icon">🤖</span><h2>85+ AI Tools</h2></div>
+<div class="page-body">
+<div class="category"><div class="cat-title"><span class="cat-icon">🔍</span>Research <span class="cat-count">5</span></div>
+<div class="cards-grid">
+<a class="card-link" href="https://chat.openai.com" target="_blank"><div class="card-title">ChatGPT</div></a>
+<a class="card-link" href="https://copilot.microsoft.com" target="_blank"><div class="card-title">Copilot</div></a>
+<a class="card-link" href="https://gemini.google.com" target="_blank"><div class="card-title">Gemini</div></a>
+<a class="card-link" href="https://www.perplexity.ai" target="_blank"><div class="card-title">Perplexity</div></a>
+</div></div>
+<div class="category"><div class="cat-title"><span class="cat-icon">🖼️</span>Image <span class="cat-count">5</span></div>
+<div class="cards-grid">
+<a class="card-link" href="https://www.midjourney.com" target="_blank"><div class="card-title">Midjourney</div></a>
+<a class="card-link" href="https://www.fotor.com" target="_blank"><div class="card-title">Fotor</div></a>
+<a class="card-link" href="https://openai.com/dall-e-3" target="_blank"><div class="card-title">Dalle 3</div></a>
+</div></div>
+<div class="category"><div class="cat-title"><span class="cat-icon">🎨</span>Design <span class="cat-count">6</span></div>
+<div class="cards-grid">
+<a class="card-link" href="https://www.canva.com" target="_blank"><div class="card-title">Canva</div></a>
+<a class="card-link" href="https://www.figma.com" target="_blank"><div class="card-title">Figma</div></a>
+</div></div>
+<div class="category"><div class="cat-title"><span class="cat-icon">🚀</span>Productivity <span class="cat-count">5</span></div>
+<div class="cards-grid">
+<a class="card-link" href="https://www.notion.so" target="_blank"><div class="card-title">Notion AI</div></a>
+<a class="card-link" href="https://merlin.foyer.work" target="_blank"><div class="card-title">Merlin</div></a>
+</div></div>
+<div class="category"><div class="cat-title"><span class="cat-icon">⚡</span>Automation <span class="cat-count">4</span></div>
+<div class="cards-grid">
+<a class="card-link" href="https://zapier.com" target="_blank"><div class="card-title">Zapier</div></a>
+<a class="card-link" href="https://www.make.com" target="_blank"><div class="card-title">Make</div></a>
+</div></div>
+</div></div>
+
+<!-- ABOUT -->
+<div class="page-section" id="about">
+<div class="page-header ph-about"><span class="icon">👤</span><h2>About Venkat Insights</h2></div>
+<div class="page-body">
+<div class="category"><div class="cat-title"><span class="cat-icon">👤</span>Profile</div>
+<div class="cards-grid">
+<a class="card-link" href="/"><div class="card-title">Venkat</div><div class="card-summary">Founder & Curator</div><div class="card-link-url">Hyderabad, Telangana</div></a>
+<a class="card-link" href="mailto:venkat@venkatinsights.in"><div class="card-title">Email</div><div class="card-link-url">venkat@venkatinsights.in</div></a>
+<a class="card-link" href="/"><div class="card-title">Phone</div><div class="card-link-url">+91 90000 00000</div></a>
+</div></div>
+<div class="category"><div class="cat-title"><span class="cat-icon">💬</span>Social Media</div>
+<div class="cards-grid">
+<a class="card-link" href="https://wa.me/919000000000" target="_blank"><div class="card-title">💬 WhatsApp</div></a>
+<a class="card-link" href="mailto:venkat@venkatinsights.in"><div class="card-title">✉️ Email</div></a>
+</div></div>
+<div class="category"><div class="cat-title"><span class="cat-icon">⚖️</span>Legal Pages</div>
+<div class="cards-grid">
+<a class="card-link" href="/"><div class="card-title">🔒 Privacy Policy</div></a>
+<a class="card-link" href="/"><div class="card-title">📋 Terms of Service</div></a>
+<a class="card-link" href="/"><div class="card-title">⚠️ Disclaimer</div></a>
+</div></div>
+</div></div>
+
+</div>
+
+<div class="footer">
+<p>© 2025 Venkat Insights — Jobs · Education · Services · Insights</p>
+<p style="margin-top:8px"><a href="/">← Back to Live Website</a></p>
+</div>
+
+</body>
+</html>
