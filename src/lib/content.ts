@@ -169,7 +169,7 @@ const DEFAULT_SETTINGS: Record<string, string> = {
   footerAbout:
     "Your one-stop portal for government job notifications, entrance exams, government services, news, and useful tools — now fully managed from a central control panel.",
   contactEmail: "venkateshkothapally308@gmail.com",
-  contactPhone: "1800-XXX-XXXX",
+  contactPhone: "updates soon",
   contactAddress: "Hyderabad, Telangana",
   footerLinks: "Privacy Policy|Terms of Service|Disclaimer",
   seoTitle: "Venkat Insights — Jobs, Education & Govt Services Portal",
@@ -192,7 +192,7 @@ const DEFAULT_SETTINGS: Record<string, string> = {
   supportThankYou: "Thank you for your support! Every contribution helps us maintain and improve this free resource for the community.",
   supportQrImage: "/uploads/phonepe-qr.jpeg",
   supportQrLabel: "Scan to Pay via UPI",
-  supportUpiId: "venkat@upi",
+  supportUpiId: "venkatinsights@ybl",
   supportBmcUrl: "#",
   // Theme
   defaultTheme: "light",
@@ -200,8 +200,8 @@ const DEFAULT_SETTINGS: Record<string, string> = {
   datetimeEnabled: "true",
   datetimePosition: "bottom-right",
   // Admin
-  adminUsername: "admin",
-  adminPassword: "admin123",
+  adminUsername: "Admin",
+  adminPassword: "Venkat@83659",
 };
 
 // ---------- Card emoji icons per category (for visual variety) ----------
