@@ -165,10 +165,10 @@ export interface ContentData {
 const DEFAULT_SETTINGS: Record<string, string> = {
   siteName: "Venkat Insights",
   tagline: "Jobs · Education · Services · Insights",
-  logoLetter: "V",
+  logoLetter: "Vi",
   footerAbout:
     "Your one-stop portal for government job notifications, entrance exams, government services, news, and useful tools — now fully managed from a central control panel.",
-  contactEmail: "support@venkatinsights.in",
+  contactEmail: "venkateshkothapally308@gmail.com",
   contactPhone: "1800-XXX-XXXX",
   contactAddress: "Hyderabad, Telangana",
   footerLinks: "Privacy Policy|Terms of Service|Disclaimer",
@@ -180,8 +180,8 @@ const DEFAULT_SETTINGS: Record<string, string> = {
   aboutRole: "Founder & Curator",
   aboutBio: "Passionate about making government services, job notifications, and educational resources accessible to everyone in one place. Venkat Insights is built to simplify access to opportunities and information.",
   aboutPhoto: "",
-  aboutEmail: "venkat@venkatinsights.in",
-  aboutPhone: "+91 90000 00000",
+  aboutEmail: "venkateshkothapally308@gmail.com",
+  aboutPhone: "+91 9177086943",
   aboutLocation: "Hyderabad, Telangana, India",
   aboutMission: "To empower every aspirant with timely, accurate, and organized access to government jobs, entrance exams, services, and news — completely free of charge.",
   aboutWhy: "This website was created to solve the fragmented information problem. Students and job seekers had to visit dozens of sites. Venkat Insights brings everything under one roof with a powerful CMS.",
@@ -495,16 +495,16 @@ export async function seedIfEmpty(): Promise<void> {
 
   // ---- Social Links ----
   const socialDefaults = [
-    { platform: "whatsapp", label: "WhatsApp", url: "https://wa.me/919000000000", icon: "💬" },
-    { platform: "facebook", label: "Facebook", url: "#", icon: "📘" },
-    { platform: "instagram", label: "Instagram", url: "#", icon: "📷" },
-    { platform: "twitter", label: "X (Twitter)", url: "#", icon: "🐦" },
-    { platform: "youtube", label: "YouTube", url: "#", icon: "▶️" },
+    { platform: "whatsapp", label: "WhatsApp", url: "https://wa.me/919177086943", icon: "💬" },
+    { platform: "facebook", label: "Facebook", url: "https://www.facebook.com/venkatinsights", icon: "📘" },
+    { platform: "instagram", label: "Instagram", url: "https://www.instagram.com/venkatinsights/", icon: "📷" },
+    { platform: "twitter", label: "X (Twitter)", url: "https://x.com/venkatinsights", icon: "🐦" },
+    { platform: "youtube", label: "YouTube", url: "https://www.youtube.com/venkyvenkat", icon: "▶️" },
     { platform: "telegram", label: "Telegram", url: "#", icon: "✈️" },
     { platform: "linkedin", label: "LinkedIn", url: "#", icon: "💼" },
     { platform: "github", label: "GitHub", url: "#", icon: "🐙" },
     { platform: "website", label: "Website", url: "#", icon: "🌐" },
-    { platform: "email", label: "Email", url: "mailto:venkat@venkatinsights.in", icon: "✉️" },
+    { platform: "email", label: "Email", url: "mailto:venkateshkothapally308@gmail.com", icon: "✉️" },
   ];
   for (let i = 0; i < socialDefaults.length; i++) {
     const s = socialDefaults[i];
