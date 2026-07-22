@@ -567,7 +567,7 @@ export async function seedIfEmpty(): Promise<void> {
     { pageSlug: "govt-services", title: "Ration Card Online Application Open", description: "Apply for new food security card via MeeSeva", link: "#", icon: "🛒", badge: "NEW", buttonText: "Apply" },
   ];
   for (let i = 0; i < updateSeeds.length; i++) {
-    await db.latestUpdate.create({ data: { ...updateSeeds[i], order: i, visible: true, published: true } });
+    await db.latestUpdate.create({ data: { ...updateSeeds[i], priority: i, visible: true, published: true } });
   }
 }
 
