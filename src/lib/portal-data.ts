@@ -491,17 +491,18 @@ export interface NewsSource {
 }
 
 export const teluguEPapers: NewsSource[] = [
-  { name: "Eenadu", tagline: "ఈనాడు", url: "https://eenadu.net/epaper" },
-  { name: "Sakshi", url: "https://www.sakshi.com/epaper" },
+  { name: "Eenadu", tagline: "ఈనాడు", url: "https://epaper.eenadu.net/" },
+  { name: "Sakshi", url: "https://epaper.sakshi.com/" },
   { name: "Andhra Jyothy", url: "https://epaper.andhrajyothy.com/" },
-  { name: "Namaste Telangana", url: "https://www.namasthetelangaana.com/epaper/" },
-  { name: "Visala Andhra", url: "https://www.visalaandhra.com/epaper/" },
-  { name: "Vaartha", url: "https://www.vaartha.com/epaper/" },
-  { name: "Telangana Today", url: "https://telanganatoday.com/epaper" },
-  { name: "Mana Telangana", url: "https://www.manatelangana.news/" },
-  { name: "Nava Telangana", url: "https://www.navatelifesciences.com/" },
+  { name: "Namaste Telangana", url: "https://epaper.ntnews.com/" },
+  { name: "Visala Andhra", url: "https://epaper.visalaandhra.com/" },
+  { name: "Vaartha", url: "https://epaper.vaartha.com/" },
+  { name: "Telangana Today", url: "https://epaper.telanganatoday.com/" },
+  { name: "Mana Telangana", url: "https://epaper.manatelangana.news/" },
+  { name: "Nava Telangana", url: "https://epaper.navatelangana.com/" },
   { name: "Andhra Prabha", url: "https://www.andhraprabha.com/" },
   { name: "Surya", url: "https://www.suryaa.com/" },
+  {name : "Telangana veena", url: "https://epaper.telanganaveena.in/"},
 ];
 
 export const teluguNewsWebsites: NewsSource[] = [
