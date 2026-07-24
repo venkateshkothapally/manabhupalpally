@@ -21,7 +21,11 @@ import {
   buildQuickLinks,
   buildResources,
 } from "@/lib/portal-pages";
-import { ICON } from "@/lib/portal-icons";
+import { ICON, getCategoryIcon } from "@/lib/portal-icons";
+// Wraps an SVG icon in a properly sized inline-block container
+function iconSVG(svg: string): string {
+  return `<span style="display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px">${svg}</span>`;
+}
 
 // ---------- App state ----------
 const state = {
@@ -184,9 +188,11 @@ const ACCENTS = ["acc-primary", "acc-amber", "acc-emerald", "acc-rose", "acc-pur
 
 // Generate category block HTML (for tab/sidebar switching)
 function buildCatBlockHTML(cat: any, accent: string): string {
+  const svgIcon = getCategoryIcon(cat.icon, cat.slug || cat.id);
+  const iconHtml = svgIcon.startsWith("<svg") ? iconSVG(svgIcon) : esc(cat.icon);
   return `<div class="cat-block" data-cat-id="${esc(cat.id)}">
     <div class="cat-block-head">
-      <div class="cbh-icon ${accent}">${esc(cat.icon)}</div>
+      <div class="cbh-icon ${accent}">${iconHtml}</div>
       <div><h3>${esc(cat.title)}</h3><p>${cat.cards.length} resources available</p></div>
     </div>
     <div class="grid-cards grid-4">${cat.cards.map((c: any) => buildCardHTML(c)).join("")}</div>
@@ -196,9 +202,11 @@ function buildCatBlockHTML(cat: any, accent: string): string {
 // Generate "All" block HTML — combines cards from all categories
 function buildAllBlockHTML(cats: any[], title: string, icon: string, accent: string): string {
   const allCards = cats.flatMap((c) => c.cards);
+  const svgIcon = getCategoryIcon(icon, "all");
+  const iconHtml = svgIcon.startsWith("<svg") ? iconSVG(svgIcon) : esc(icon);
   return `<div class="cat-block" data-cat-id="all">
     <div class="cat-block-head">
-      <div class="cbh-icon ${accent}">${esc(icon)}</div>
+      <div class="cbh-icon ${accent}">${iconHtml}</div>
       <div><h3>${esc(title)}</h3><p>${allCards.length} resources across ${cats.length} categories</p></div>
     </div>
     <div class="grid-cards grid-4">${allCards.map((c: any) => buildCardHTML(c)).join("")}</div>
