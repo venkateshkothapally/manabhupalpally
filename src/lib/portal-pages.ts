@@ -17,7 +17,7 @@ export function buildAbout(content: ContentData): string {
       <div class="about-hero-glow"></div>
       <div class="about-photo">${s.aboutPhoto ? `<img src="${esc(s.aboutPhoto)}" alt="${esc(s.aboutName || "")}" />` : esc((s.aboutName || "V").charAt(0))}</div>
       <h1 class="about-name">${esc(s.aboutName || "Venkat")}</h1>
-      <p class="about-role">${esc(s.aboutRole || "Founder & Curator")}</p>
+      <p class="about-role">${esc(s.aboutRole || "Founder & Developer")}</p>
       <p class="about-bio">${esc(s.aboutBio || "")}</p>
       ${socials.length ? `<div class="about-social-row">${socials.map((sl) => `<a class="about-social" href="${esc(sl.url)}" target="_blank" rel="noopener noreferrer"><span class="as-icon">${esc(sl.icon)}</span>${esc(sl.label)}</a>`).join("")}</div>` : ""}
     </section>
