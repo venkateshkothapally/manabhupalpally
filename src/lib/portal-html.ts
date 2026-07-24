@@ -1,7 +1,7 @@
 // Vanilla JS HTML builders — generate the portal DOM from dynamic content.
 // Pure string templates, no framework. Content comes from /api/content.
 import type { ContentData, PageData, CategoryData, CardData, LatestUpdateData } from "@/lib/content";
-import { ICON } from "@/lib/portal-icons";
+import { ICON, getCategoryIcon } from "@/lib/portal-icons";
 
 const ESC: Record<string, string> = {
   "&": "&amp;",
@@ -24,6 +24,11 @@ const ACCENTS = [
   "acc-orange",
   "acc-teal",
 ];
+
+// Wraps an SVG icon in a properly sized inline-block container
+function iconSVG(svg: string): string {
+  return `<span style="display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px">${svg}</span>`;
+}
 
 // ---------- Card → display item ----------
 function cardToItem(card: CardData): { title: string; summary: string; url: string; action: string | null; badge: string | null } {
@@ -76,8 +81,10 @@ export function linkCard(card: CardData): string {
 // ---------- Category card (icon + title) ----------
 export function catCardQuick(cat: CategoryData, idx: number, onClick: string): string {
   const accent = ACCENTS[idx % ACCENTS.length];
+  const svgIcon = getCategoryIcon(cat.icon, cat.slug);
+  const iconHtml = svgIcon.startsWith("<svg") ? iconSVG(svgIcon) : esc(cat.icon);
   return `<button class="cat-card" onclick="${onClick}">
-    <div class="cat-card-icon ${accent}">${esc(cat.icon)}</div>
+    <div class="cat-card-icon ${accent}">${iconHtml}</div>
     <div class="cat-card-body">
       <h3>${esc(cat.title)}</h3>
       <p>${esc(cat.subtitle || cat.description || cat.cards[0]?.subtitle || cat.cards[0]?.description || "Resources")}</p>
@@ -88,9 +95,11 @@ export function catCardQuick(cat: CategoryData, idx: number, onClick: string): s
 
 // ---------- Category block (full items grid) ----------
 export function catBlock(cat: CategoryData, accent = "acc-primary"): string {
+  const svgIcon = getCategoryIcon(cat.icon, cat.slug);
+  const iconHtml = svgIcon.startsWith("<svg") ? iconSVG(svgIcon) : esc(cat.icon);
   return `<div class="cat-block" data-cat-id="${esc(cat.id)}">
     <div class="cat-block-head">
-      <div class="cbh-icon ${accent}">${esc(cat.icon)}</div>
+      <div class="cbh-icon ${accent}">${iconHtml}</div>
       <div>
         <h3>${esc(cat.title)}</h3>
         <p>${cat.cards.length} resources available</p>
@@ -105,9 +114,11 @@ export function catBlock(cat: CategoryData, accent = "acc-primary"): string {
 // ---------- "All" block — shows all cards from all categories combined ----------
 export function allBlock(cats: CategoryData[], title: string, icon: string, accent = "acc-primary"): string {
   const allCards = cats.flatMap((c) => c.cards);
+  const svgIcon = getCategoryIcon(icon, "all");
+  const iconHtml = svgIcon.startsWith("<svg") ? iconSVG(svgIcon) : esc(icon);
   return `<div class="cat-block" data-cat-id="all">
     <div class="cat-block-head">
-      <div class="cbh-icon ${accent}">${esc(icon)}</div>
+      <div class="cbh-icon ${accent}">${iconHtml}</div>
       <div>
         <h3>${esc(title)}</h3>
         <p>${allCards.length} resources available across ${cats.length} categories</p>
@@ -384,8 +395,8 @@ function buildJobsPage(page: PageData, updates: LatestUpdateData[]): string {
 
     ${jobCats.length ? `<section>
       <div class="tab-bar" id="job-tabs">
-        <button class="tab-chip active" data-jobtab="all" onclick="portal.switchJobTab('all')"><span class="tc-icon">📋</span>All Jobs</button>
-        ${jobCats.map((cat) => `<button class="tab-chip" data-jobtab="${esc(cat.id)}" onclick="portal.switchJobTab('${esc(cat.id)}')"><span class="tc-icon">${esc(cat.icon)}</span>${esc(cat.title)}</button>`).join("")}
+        <button class="tab-chip active" data-jobtab="all" onclick="portal.switchJobTab('all')"><span class="tc-icon">${iconSVG(getCategoryIcon("📋", "all"))}</span>All Jobs</button>
+        ${jobCats.map((cat) => `<button class="tab-chip" data-jobtab="${esc(cat.id)}" onclick="portal.switchJobTab('${esc(cat.id)}')"><span class="tc-icon">${iconSVG(getCategoryIcon(cat.icon, cat.slug))}</span>${esc(cat.title)}</button>`).join("")}
       </div>
       <div id="job-content">${allJobsBlock(jobCats)}</div>
     </section>` : ""}
@@ -416,8 +427,8 @@ function buildSidebarPage(page: PageData, sidebarLabel: string, prefix: string, 
         <div class="sidebar-card">
           <div class="sidebar-label">${esc(sidebarLabel)}</div>
           <div class="sidebar-list" id="${prefix}-sidebar">
-            <button class="sidebar-item active" data-${prefix}side="all" onclick="${switchFn}('all')"><span class="si-icon">📋</span>All ${esc(sidebarLabel)}</button>
-            ${normalCats.map((cat) => `<button class="sidebar-item" data-${prefix}side="${esc(cat.id)}" onclick="${switchFn}('${esc(cat.id)}')"><span class="si-icon">${esc(cat.icon)}</span>${esc(cat.title)}</button>`).join("")}
+            <button class="sidebar-item active" data-${prefix}side="all" onclick="${switchFn}('all')"><span class="si-icon">${iconSVG(getCategoryIcon("📋", "all"))}</span>All ${esc(sidebarLabel)}</button>
+            ${normalCats.map((cat) => `<button class="sidebar-item" data-${prefix}side="${esc(cat.id)}" onclick="${switchFn}('${esc(cat.id)}')"><span class="si-icon">${iconSVG(getCategoryIcon(cat.icon, cat.slug))}</span>${esc(cat.title)}</button>`).join("")}
           </div>
         </div>
       </div>
