@@ -171,6 +171,8 @@ export const educationSections: CategorySection[] = [
     icon: "FileText",
     items: [
       { title: "TG EAPCET", summary: "Engineering, Agriculture & Pharmacy", url: "https://eapcet.tgche.ac.in/" },
+      { title: "TG PGECET Weboptions", summary: "PG Engineering, Agriculture & Pharmacy", url: "https://pgecetadm.tgche.ac.in/wo25/" },
+      
       { title: "TG ECET", summary: "Diploma to B.Tech Admissions", url: "https://ecet.tgche.ac.in/" },
       { title: "TG ICET", summary: "MBA & MCA Admissions", url: "https://icet.tgche.ac.in/" },
       { title: "TG PGECET", summary: "M.Tech Admissions", url: "https://pgecet.tgche.ac.in/" },
