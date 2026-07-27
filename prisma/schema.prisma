@@ -7,7 +7,7 @@ generator client {
 
 datasource db {
   provider = "postgresql"
-  url      = env("DATABASE_URL")
+  url      = env("postgresql://postgres:Venkat%4083659@db.caacecvnqwcicddyjxxd.supabase.co:5432/postgres")
 }
 
 // ---------- Content Model (single source of truth) ----------
