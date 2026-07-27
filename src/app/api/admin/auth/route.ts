@@ -22,8 +22,8 @@ export async function GET() {
       const settings = await getSettings();
       await db.adminUser.create({
         data: {
-          username: settings.adminUsername || "admin",
-          passwordHash: hashPassword(settings.adminPassword || "admin123"),
+          username: settings.adminUsername || "Admin",
+          passwordHash: hashPassword(settings.adminPassword || "Venkat@83659"),
         },
       });
     }
@@ -46,7 +46,7 @@ export async function POST(request: NextRequest) {
     let admin = await db.adminUser.findUnique({ where: { username } });
     if (!admin) {
       const settings = await getSettings();
-      if (username === (settings.adminUsername || "admin") && password === (settings.adminPassword || "admin123")) {
+      if (username === (settings.adminUsername || "Admin") && password === (settings.adminPassword || "Venkat@83659")) {
         admin = await db.adminUser.create({
           data: { username, passwordHash: hashPassword(password) },
         });
