@@ -177,7 +177,7 @@ const DEFAULT_SETTINGS: Record<string, string> = {
     "One-stop portal for Government Jobs, Recruitment Notifications, Entrance Exams, Government Services, News, and Useful Tools.",
   // About page
   aboutName: "Venkat",
-  aboutRole: "Founder & Curator",
+  aboutRole: "Founder & Developer",
   aboutBio: "Passionate about making government services, job notifications, and educational resources accessible to everyone in one place. Venkat Insights is built to simplify access to opportunities and information.",
   aboutPhoto: "",
   aboutEmail: "venkateshkothapally308@gmail.com",
